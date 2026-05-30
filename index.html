@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0a1628">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Salah">
+<meta name="description" content="Islamic Prayer Times · Azkar · Du'a · Calendar">
+<title>Salah · صلاة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1628;--bg2:#0e1e36;--card:#112040;--card2:#152550;
+  --gold:#c9a84c;--gold2:#e2c87a;--gold3:rgba(201,168,76,.15);
+  --teal:#2cd4bf;--red:#e05454;
+  --text:#eae2d0;--text2:#8a7f68;--text3:#c4b897;
+  --border:rgba(201,168,76,.18);--border2:rgba(201,168,76,.08);
+  --radius:16px;--radius2:24px;
+  --f-ar:'Amiri','Traditional Arabic',serif;
+  --f-ui:'Tajawal','Segoe UI',sans-serif;
+  --f-body:'Cormorant Garamond',Georgia,serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(--text)}
+
+/* === GEOMETRIC BG === */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='none' stroke='rgba(201,168,76,0.12)' stroke-width='0.6'%3E%3Cpolygon points='40,4 46,22 64,22 50,34 56,52 40,41 24,52 30,34 16,22 34,22'/%3E%3Crect x='8' y='8' width='64' height='64' transform='rotate(0 40 40)'/%3E%3Cline x1='40' y1='0' x2='40' y2='80'/%3E%3Cline x1='0' y1='40' x2='80' y2='40'/%3E%3C/g%3E%3C/svg%3E");
+  opacity:.5;
+}
+
+#app{position:relative;height:100%;display:flex;flex-direction:column;z-index:1}
+
+/* === HEADER === */
+.hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 18px 10px;
+  background:rgba(10,22,40,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border2);flex-shrink:0;
+}
+.hdr-date{font-family:var(--f-ui);font-size:11px;color:var(--text2);line-height:1.5;min-width:100px}
+.hdr-date .hijri{color:var(--gold2);font-size:12px;font-weight:500}
+.hdr-title{
+  font-family:var(--f-ar);font-size:22px;color:var(--gold2);
+  text-align:center;letter-spacing:.5px;
+  text-shadow:0 0 20px rgba(201,168,76,.4);
+}
+.hdr-loc{
+  font-family:var(--f-ui);font-size:11px;color:var(--text2);
+  text-align:right;min-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* === CONTENT === */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:4px}
+
+/* === PAGES === */
+.page{display:none;padding:16px 16px 80px;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* === NEXT PRAYER BANNER === */
+.next-banner{
+  background:linear-gradient(135deg,var(--card2),var(--card));
+  border:1px solid var(--border);border-radius:var(--radius2);
+  padding:20px;margin-bottom:16px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.next-banner::before{
+  content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;
+  background:radial-gradient(circle,rgba(201,168,76,.12),transparent 70%);border-radius:50%;
+}
+.next-label{font-family:var(--f-ui);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text2);margin-bottom:4px}
+.next-name{font-family:var(--f-ar);font-size:28px;color:var(--gold2);margin-bottom:2px}
+.next-name-tr{font-family:var(--f-ui);font-size:13px;color:var(--text3);margin-bottom:12px}
+.countdown{
+  font-family:var(--f-ui);font-size:36px;font-weight:700;color:var(--teal);
+  letter-spacing:2px;text-shadow:0 0 20px rgba(44,212,191,.3);
+}
+.next-time{font-family:var(--f-ui);font-size:12px;color:var(--text2);margin-top:4px}
+
+/* === PRAYER GRID === */
+.prayer-grid{display:flex;flex-direction:column;gap:8px}
+.prayer-card{
+  display:flex;align-items:center;
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:12px 16px;
+  transition:all .2s;position:relative;overflow:hidden;
+}
+.prayer-card.next{border-color:var(--gold);background:linear-gradient(90deg,var(--card2),var(--card))}
+.prayer-card.next::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(to bottom,var(--gold),var(--gold2));
+}
+.prayer-card.passed{opacity:.5}
+.prayer-icon{width:38px;height:38px;margin-right:14px;border-radius:50%;
+  background:var(--gold3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.prayer-info{flex:1}
+.prayer-name-ar{font-family:var(--f-ar);font-size:18px;color:var(--gold2);line-height:1.2}
+.prayer-name-tr{font-family:var(--f-ui);font-size:11px;color:var(--text2);margin-top:1px}
+.prayer-time{font-family:var(--f-ui);font-size:20px;font-weight:600;color:var(--text);letter-spacing:.5px}
+.prayer-time.next-time-val{color:var(--gold2)}
+.prayer-badge{
+  font-family:var(--f-ui);font-size:9px;letter-spacing:1px;text-transform:uppercase;
+  background:var(--gold);color:#0a1628;border-radius:20px;padding:2px 8px;font-weight:700;
+}
+
+/* === SECTION HEADERS === */
+.sec-hdr{
+  font-family:var(--f-ui);font-size:12px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text2);margin:20px 0 10px;display:flex;align-items:center;gap:8px;
+}
+.sec-hdr::after{content:'';flex:1;height:1px;background:var(--border2)}
+
+/* === CATEGORY PILLS === */
+.pills{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pills::-webkit-scrollbar{display:none}
+.pill{
+  font-family:var(--f-ui);font-size:12px;font-weight:500;
+  padding:7px 16px;border-radius:20px;border:1px solid var(--border);
+  background:var(--card);color:var(--text2);cursor:pointer;white-space:nowrap;
+  transition:all .2s;flex-shrink:0;
+}
+.pill.active{background:var(--gold);border-color:var(--gold);color:#0a1628;font-weight:700}
+
+/* === AZKAR CARDS === */
+.azkar-card{
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:16px;margin-bottom:10px;
+}
+.azkar-ar{
+  font-family:var(--f-ar);font-size:22px;line-height:1.8;color:var(--text);
+  text-align:right;direction:rtl;margin-bottom:10px;
+}
+.azkar-tl{
+  font-family:var(--f-body);font-style:italic;font-size:13px;color:var(--teal);
+  margin-bottom:8px;line-height:1.5;
+}
+.azkar-tr{font-family:var(--f-ui);font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:12px}
+.azkar-foot{display:flex;align-items:center;justify-content:space-between}
+.azkar-ref{font-family:var(--f-ui);font-size:10px;color:var(--text2);opacity:.6}
+.count-wrap{display:flex;align-items:center;gap:10px}
+.count-n{
+  font-family:var(--f-ui);font-size:13px;color:var(--text2);
+}
+.count-n span{font-size:18px;font-weight:700;color:var(--gold2)}
+.count-btn{
+  width:38px;height:38px;border-radius:50%;border:1.5px solid var(--gold);
+  background:var(--gold3);color:var(--gold2);font-size:20px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;font-family:var(--f-ui);font-weight:300;
+}
+.count-btn:active{transform:scale(.9);background:var(--gold);color:#0a1628}
+.count-reset{
+  font-family:var(--f-ui);font-size:10px;color:var(--text2);cursor:pointer;
+  border:none;background:none;padding:4px 8px;opacity:.6;
+}
+
+/* === EVENTS === */
+.event-card{
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:14px 16px;margin-bottom:8px;
+  display:flex;align-items:center;gap:14px;
+}
+.event-card.upcoming{border-color:var(--gold);background:linear-gradient(90deg,rgba(201,168,76,.08),var(--card))}
+.event-dot{width:10px;height:10px;border-radius:50%;background:var(--text2);flex-shrink:0}
+.event-dot.gold{background:var(--gold)}
+.event-dot.teal{background:var(--teal)}
+.event-info{flex:1}
+.event-name{font-family:var(--f-ui);font-size:14px;font-weight:500;color:var(--text);margin-bottom:2px}
+.event-name-ar{font-family:var(--f-ar);font-size:15px;color:var(--gold2)}
+.event-meta{font-family:var(--f-ui);font-size:11px;color:var(--text2)}
+.event-date{font-family:var(--f-ui);font-size:13px;font-weight:600;color:var(--text3);text-align:right;flex-shrink:0}
+.event-ago{font-size:10px;color:var(--text2)}
+
+/* === SETTINGS === */
+.settings-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden;margin-bottom:12px}
+.settings-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px;border-bottom:1px solid var(--border2);
+}
+.settings-row:last-child{border-bottom:none}
+.settings-label{font-family:var(--f-ui);font-size:14px;color:var(--text)}
+.settings-val{font-family:var(--f-ui);font-size:12px;color:var(--gold2)}
+select.sel{
+  background:var(--card2);border:1px solid var(--border);border-radius:8px;
+  color:var(--text);font-family:var(--f-ui);font-size:13px;padding:6px 10px;
+  max-width:180px;-webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23c9a84c' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:28px;
+}
+select.sel option{background:#0e1e36}
+
+/* === LANG GRID === */
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 0}
+.lang-btn{
+  padding:10px 8px;border-radius:12px;border:1px solid var(--border);
+  background:var(--card);color:var(--text2);font-family:var(--f-ui);font-size:13px;
+  cursor:pointer;text-align:center;transition:all .2s;
+}
+.lang-btn.active{border-color:var(--gold);background:var(--gold3);color:var(--gold2);font-weight:700}
+
+/* === LOADING / ERROR === */
+.loader{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 20px;gap:16px;
+}
+.spinner{
+  width:40px;height:40px;border:2px solid var(--border);
+  border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-family:var(--f-ui);font-size:14px;color:var(--text2)}
+.err-box{
+  background:rgba(224,84,84,.1);border:1px solid rgba(224,84,84,.3);
+  border-radius:var(--radius);padding:16px;text-align:center;
+  font-family:var(--f-ui);font-size:13px;color:var(--red);
+}
+.loc-btn{
+  margin-top:10px;padding:10px 24px;background:var(--gold);color:#0a1628;
+  border:none;border-radius:20px;font-family:var(--f-ui);font-size:13px;
+  font-weight:700;cursor:pointer;display:inline-block;
+}
+
+/* === BOTTOM NAV === */
+.nav{
+  display:flex;flex-shrink:0;
+  background:rgba(10,22,40,.96);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-top:1px solid var(--border2);
+  padding-bottom:env(safe-area-inset-bottom,0);
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:2px;padding:8px 2px 6px;background:none;border:none;
+  color:var(--text2);cursor:pointer;font-family:var(--f-ui);font-size:9px;
+  letter-spacing:.2px;transition:color .2s;
+}
+.nav-btn svg{width:20px;height:20px;transition:transform .2s}
+.nav-btn.active{color:var(--gold)}
+.nav-btn.active svg{transform:scale(1.1)}
+
+/* === BADGE === */
+.badge{
+  position:absolute;top:-2px;right:-4px;background:var(--teal);color:#0a1628;
+  font-size:9px;font-weight:700;border-radius:10px;padding:1px 5px;min-width:16px;text-align:center;
+}
+
+/* === RTL support === */
+[dir="rtl"] .hdr-date{text-align:right}
+[dir="rtl"] .hdr-loc{text-align:left}
+[dir="rtl"] .prayer-icon{margin-right:0;margin-left:14px}
+[dir="rtl"] .prayer-card.next::before{left:auto;right:0}
+
+/* === DUAA CARD === */
+.duaa-card{
+  background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);
+  padding:16px;margin-bottom:10px;
+}
+.duaa-ar{font-family:var(--f-ar);font-size:20px;line-height:1.9;text-align:right;direction:rtl;color:var(--text);margin-bottom:10px}
+.duaa-tr{font-family:var(--f-ui);font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:6px}
+.duaa-ref{font-family:var(--f-ui);font-size:10px;color:var(--gold2);opacity:.7}
+
+/* === QIBLA === */
+.qibla-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius2);
+  padding:16px;margin-bottom:16px;display:flex;align-items:center;gap:16px;
+}
+.qibla-compass{
+  width:60px;height:60px;border-radius:50%;border:2px solid var(--border);
+  background:var(--card2);display:flex;align-items:center;justify-content:center;
+  position:relative;flex-shrink:0;
+}
+.qibla-needle{
+  width:3px;height:24px;background:linear-gradient(to top,var(--red) 50%,var(--gold) 50%);
+  border-radius:2px;transform-origin:center bottom;transition:transform .5s ease;
+  position:absolute;bottom:50%;left:calc(50% - 1.5px);
+}
+.qibla-info{flex:1}
+.qibla-deg{font-family:var(--f-ui);font-size:22px;font-weight:700;color:var(--gold2)}
+.qibla-label{font-family:var(--f-ui);font-size:11px;color:var(--text2);margin-top:2px}
+
+/* === ABOUT === */
+.about-box{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.about-box p{font-family:var(--f-ui);font-size:12px;color:var(--text2);line-height:1.7;margin-bottom:6px}
+.about-box p:last-child{margin-bottom:0}
+.about-title{font-family:var(--f-ar);font-size:18px;color:var(--gold2);margin-bottom:8px}
+
+/* === SCROLLBAR === */
+.content::-webkit-scrollbar{width:3px}
+.content::-webkit-scrollbar-track{background:transparent}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+.divider{height:1px;background:var(--border2);margin:12px 0}
+.text-center{text-align:center}
+.mt8{margin-top:8px}
+.mt16{margin-top:16px}
+
+/* Quran verse style */
+.quran-ref{
+  font-family:var(--f-ui);font-size:10px;color:var(--gold);
+  background:var(--gold3);padding:2px 8px;border-radius:10px;display:inline-block;margin-bottom:8px;
+}
+
+/* === QIBLA PAGE === */
+.qibla-page{display:flex;flex-direction:column;align-items:center;padding:24px 16px 80px}
+.compass-ring{
+  position:relative;width:260px;height:260px;margin:16px auto;
+}
+.compass-outer{
+  width:260px;height:260px;border-radius:50%;
+  border:2px solid var(--border);
+  background:radial-gradient(circle at 50% 50%,var(--card2),var(--bg));
+  position:relative;box-shadow:0 0 40px rgba(201,168,76,.08);
+}
+.compass-marks{position:absolute;inset:0;border-radius:50%}
+.compass-dir{
+  position:absolute;font-family:var(--f-ui);font-size:13px;font-weight:700;
+  width:20px;text-align:center;
+}
+.compass-dir.N{top:8px;left:calc(50% - 10px);color:var(--teal)}
+.compass-dir.S{bottom:8px;left:calc(50% - 10px);color:var(--text2)}
+.compass-dir.E{right:10px;top:calc(50% - 10px);color:var(--text2)}
+.compass-dir.W{left:10px;top:calc(50% - 10px);color:var(--text2)}
+.compass-tick{
+  position:absolute;width:2px;background:var(--border);transform-origin:bottom center;
+  left:calc(50% - 1px);top:0;
+}
+.compass-inner-ring{
+  position:absolute;inset:20px;border-radius:50%;
+  border:1px solid var(--border2);
+}
+.compass-inner-ring2{
+  position:absolute;inset:50px;border-radius:50%;
+  border:1px dashed var(--border2);
+}
+.qibla-arrow-wrap{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  transition:transform .4s cubic-bezier(.25,.46,.45,.94);
+}
+.qibla-arrow-svg{width:80px;height:80px}
+.qibla-kaaba-icon{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;
+}
+.qibla-kaaba-icon span{font-size:22px;z-index:2}
+.qibla-deg-badge{
+  background:var(--gold3);border:1px solid var(--border);
+  border-radius:20px;padding:8px 24px;margin-top:12px;
+  font-family:var(--f-ui);font-size:22px;font-weight:700;color:var(--gold2);
+  text-align:center;
+}
+.qibla-deg-label{font-family:var(--f-ui);font-size:12px;color:var(--text2);margin-top:4px;text-align:center}
+.qibla-status{
+  font-family:var(--f-ui);font-size:12px;color:var(--text2);margin-top:8px;text-align:center;
+  padding:8px 16px;background:var(--card);border-radius:12px;border:1px solid var(--border2);
+}
+.qibla-calibrate{
+  margin-top:12px;padding:10px 24px;background:var(--gold3);color:var(--gold2);
+  border:1px solid var(--border);border-radius:20px;font-family:var(--f-ui);font-size:13px;
+  font-weight:600;cursor:pointer;
+}
+.compass-needle-device{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;transition:transform .15s linear;
+}
+
+/* === TASBIH === */
+.tasbih-wrap{
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 16px 80px;
+}
+.tasbih-select{
+  width:100%;background:var(--card2);border:1px solid var(--border);border-radius:var(--radius);
+  color:var(--text);font-family:var(--f-ui);font-size:13px;padding:10px 14px;margin-bottom:16px;
+  -webkit-appearance:none;appearance:none;
+}
+.tasbih-display{
+  width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,var(--card2),var(--bg));
+  border:3px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;cursor:pointer;
+  box-shadow:0 0 30px rgba(201,168,76,.1),inset 0 0 20px rgba(0,0,0,.3);
+  transition:transform .1s,box-shadow .1s;
+  user-select:none;-webkit-user-select:none;
+  margin-bottom:20px;
+}
+.tasbih-display:active{transform:scale(.97);box-shadow:0 0 10px rgba(201,168,76,.2)}
+.tasbih-num{
+  font-family:var(--f-ui);font-size:60px;font-weight:700;color:var(--gold2);line-height:1;
+  text-shadow:0 0 20px rgba(201,168,76,.4);
+}
+.tasbih-total{font-family:var(--f-ui);font-size:13px;color:var(--text2);margin-top:4px}
+.tasbih-ar{font-family:var(--f-ar);font-size:18px;color:var(--text3);margin-top:4px;text-align:center;direction:rtl}
+.tasbih-progress{
+  position:absolute;inset:-6px;border-radius:50%;
+}
+.tasbih-actions{display:flex;gap:12px;margin-top:8px}
+.tasbih-btn{
+  padding:10px 28px;border-radius:20px;font-family:var(--f-ui);font-size:13px;font-weight:600;cursor:pointer;
+  transition:all .15s;border:1px solid var(--border);
+}
+.tasbih-btn.primary{background:var(--gold);color:#0a1628;border-color:var(--gold)}
+.tasbih-btn.secondary{background:var(--card);color:var(--text2)}
+.tasbih-target-row{
+  display:flex;align-items:center;gap:10px;margin-bottom:12px;
+  flex-wrap:wrap;justify-content:center;
+}
+.tasbih-target-btn{
+  padding:6px 14px;border-radius:14px;font-family:var(--f-ui);font-size:12px;
+  border:1px solid var(--border);background:var(--card);color:var(--text2);cursor:pointer;
+}
+.tasbih-target-btn.active{background:var(--gold3);border-color:var(--gold);color:var(--gold2);font-weight:700}
+.tasbih-ripple{
+  position:absolute;border-radius:50%;background:rgba(201,168,76,.15);
+  animation:ripple .4s ease-out forwards;pointer-events:none;
+}
+@keyframes ripple{from{width:0;height:0;opacity:1;top:50%;left:50%;transform:translate(-50%,-50%)}to{width:250px;height:250px;opacity:0;top:50%;left:50%;transform:translate(-50%,-50%)}}
+
+/* === HOME WIDGETS === */
+.home-widgets{display:flex;gap:10px;margin-bottom:16px}
+.widget-card{
+  flex:1;background:var(--card);border:1px solid var(--border2);
+  border-radius:var(--radius);padding:12px 10px;cursor:pointer;
+  transition:border-color .2s;text-align:center;
+}
+.widget-card:active{border-color:var(--gold)}
+.widget-icon{font-size:22px;margin-bottom:4px}
+.widget-label{font-family:var(--f-ui);font-size:11px;color:var(--text2)}
+.widget-val{font-family:var(--f-ui);font-size:13px;color:var(--gold2);font-weight:600;margin-top:2px}
+
+/* === ADHAN BUTTON === */
+.adhan-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 20px;background:var(--card);border:1px solid var(--border2);
+  border-radius:20px;font-family:var(--f-ui);font-size:12px;color:var(--text2);
+  cursor:pointer;margin:0 auto 16px;transition:border-color .2s;
+}
+.adhan-btn.playing{border-color:var(--teal);color:var(--teal)}
+.adhan-pulse{width:8px;height:8px;border-radius:50%;background:var(--teal);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.5}}
+
+/* === DARK OVERLAY for Qibla calibrate hint === */
+.hint-box{
+  background:rgba(44,212,191,.08);border:1px solid rgba(44,212,191,.2);
+  border-radius:12px;padding:10px 14px;margin:8px 0;
+  font-family:var(--f-ui);font-size:12px;color:var(--teal);line-height:1.6;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="hdr-date">
+      <div class="hijri" id="hdrHijri">⟳</div>
+      <div id="hdrGreg" style="margin-top:1px">⟳</div>
+    </div>
+    <div class="hdr-title">صلاة · Salah</div>
+    <div class="hdr-loc" id="hdrLoc">📍 —</div>
+  </header>
+
+  <!-- CONTENT -->
+  <div class="content" id="mainContent">
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div id="homeContent">
+        <div class="loader">
+          <div class="spinner"></div>
+          <div class="loader-text" id="loadText">Locating…</div>
+        </div>
+      </div>
+    </div>
+    <!-- AZKAR -->
+    <div class="page" id="page-azkar">
+      <div id="azkarContent"></div>
+    </div>
+    <!-- DUAA -->
+    <div class="page" id="page-duaa">
+      <div id="duaaContent"></div>
+    </div>
+    <!-- EVENTS -->
+    <div class="page" id="page-events">
+      <div id="eventsContent"></div>
+    </div>
+    <!-- QIBLA -->
+    <div class="page" id="page-qibla">
+      <div id="qiblaContent" class="qibla-page"></div>
+    </div>
+    <!-- TASBIH -->
+    <div class="page" id="page-tasbih">
+      <div id="tasbihContent" class="tasbih-wrap"></div>
+    </div>
+    <!-- SETTINGS -->
+    <div class="page" id="page-settings">
+      <div id="settingsContent"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="nav">
+    <button class="nav-btn active" id="nav-home" onclick="go('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/>
+      </svg>
+      <span id="nav-home-lbl">Prayer</span>
+    </button>
+    <button class="nav-btn" id="nav-azkar" onclick="go('azkar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>
+      </svg>
+      <span id="nav-azkar-lbl">Azkar</span>
+    </button>
+    <button class="nav-btn" id="nav-tasbih" onclick="go('tasbih')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="5" r="2"/><path d="M12 7c0 5 4 7 4 10a4 4 0 01-8 0c0-3 4-5 4-10z"/>
+      </svg>
+      <span id="nav-tasbih-lbl">Tasbih</span>
+    </button>
+    <button class="nav-btn" id="nav-duaa" onclick="go('duaa')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+      </svg>
+      <span id="nav-duaa-lbl">Du'ā</span>
+    </button>
+    <button class="nav-btn" id="nav-qibla" onclick="go('qibla')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="10"/><polygon points="12,2 15,9 22,9 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9 9,9"/>
+      </svg>
+      <span id="nav-qibla-lbl">Qibla</span>
+    </button>
+    <button class="nav-btn" id="nav-events" onclick="go('events')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      <span id="nav-events-lbl">Events</span>
+    </button>
+    <button class="nav-btn" id="nav-settings" onclick="go('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+      <span id="nav-settings-lbl">Settings</span>
+    </button>
+  </nav>
+</div>
+
+<script>
+// =============================================
+// DATA
+// =============================================
+
+const I18N = {
+  en:{
+    app:'Salah',lang:'English',dir:'ltr',
+    nav:['Prayer','Azkar','Tasbih',"Du'ā",'Qibla','Events','Settings'],
+    prayers:['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'],
+    prayersAr:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],
+    next:'Next Prayer',in:'in',at:'at',
+    loading:'Fetching prayer times…',
+    locating:'Detecting location…',
+    locErr:'Location access is required for prayer times.',
+    allowLoc:'Allow Location',
+    apiErr:'Unable to fetch prayer times. Check your connection.',
+    retry:'Retry',
+    today:'Today',
+    passed:'Passed',
+    nextLabel:'NEXT',
+    method:'Calculation Method',
+    school:'Asr Calculation',
+    schools:['Shafi\'i / Maliki / Hanbali','Hanafi'],
+    language:'Language',
+    notifications:'Notifications',
+    notifOn:'On',notifOff:'Off',
+    qibla:'Qibla Direction',
+    from:'from North',
+    about:'About',
+    aboutText:'Prayer times calculated via Aladhan.com API. All Azkar & Du\'a sourced from authentic Hadith.',
+    hijriMonths:['Muharram','Safar','Rabī\' al-Awwal','Rabī\' al-Thānī','Jumādā al-Awwal','Jumādā al-Thānī','Rajab','Sha\'bān','Ramaḍān','Shawwāl','Dhū al-Qi\'dah','Dhū al-Ḥijjah'],
+    azkarCats:['Morning','Evening','After Prayer','Before Sleep','Wake Up','General'],
+    azkarCatsId:['morning','evening','afterPrayer','sleep','wakeup','general'],
+    duaaCats:['Quranic','Prophetic','Daily'],
+    duaaCatsId:['quranic','prophetic','daily'],
+    eventsTitle:'Islamic Events 1446–1447 AH',
+    upcoming:'Upcoming',
+    past:'Past',
+    daysLeft:'days left',
+    daysAgo:'days ago',
+    today2:'Today!',
+    methodsList:[
+      {v:'1',l:'Muslim World League'},
+      {v:'2',l:'ISNA (North America)'},
+      {v:'3',l:'Egypt General Authority'},
+      {v:'4',l:'Umm al-Qura (Makkah)'},
+      {v:'5',l:'University of Islamic Sciences, Karachi'},
+      {v:'7',l:'Institute of Geophysics, Tehran'},
+      {v:'8',l:'Gulf Region'},
+      {v:'9',l:'Kuwait'},
+      {v:'10',l:'Qatar'},
+      {v:'11',l:'Singapore'},
+      {v:'12',l:'Union des Organisations Islamiques de France'},
+      {v:'13',l:'Diyanet İşleri Başkanlığı (Turkey)'},
+      {v:'15',l:'Moonsighting Committee Worldwide'},
+    ],
+    recite:'Recite',times:'times',reset:'Reset',
+    count:'Count',of:'/',
+    qiblaHint:'Hold phone flat, point top toward North, then rotate to align the arrow.',
+    qiblaEnable:'Enable Live Compass',
+    qiblaLive:'Live active — rotate your phone',
+    qiblaPermDenied:'Permission denied. Enable in iOS Settings > Privacy > Motion.',
+    qiblaAligned:'Facing the Qibla!',
+    qiblaRight:'clockwise',
+    qiblaLeft:'counter-clockwise',
+    qiblaStartMsg:'Tap to enable live compass orientation.',
+  },
+  ar:{
+    app:'صلاة',lang:'العربية',dir:'rtl',
+    nav:['الصلاة','الأذكار','التسبيح','الدعاء','القبلة','المناسبات','الإعدادات'],
+    prayers:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],
+    prayersAr:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],
+    next:'الصلاة القادمة',in:'بعد',at:'في',
+    loading:'جارٍ تحميل أوقات الصلاة…',
+    locating:'تحديد الموقع…',
+    locErr:'يرجى السماح بالوصول إلى الموقع.',
+    allowLoc:'السماح بالموقع',
+    apiErr:'تعذّر جلب أوقات الصلاة. تحقّق من الاتصال.',
+    retry:'إعادة المحاولة',
+    today:'اليوم',
+    passed:'انتهت',
+    nextLabel:'التالية',
+    method:'طريقة الحساب',
+    school:'حساب العصر',
+    schools:['الشافعي / المالكي / الحنبلي','الحنفي'],
+    language:'اللغة',
+    notifications:'الإشعارات',
+    notifOn:'تشغيل',notifOff:'إيقاف',
+    qibla:'اتجاه القبلة',
+    from:'من الشمال',
+    about:'حول التطبيق',
+    aboutText:'أوقات الصلاة محسوبة عبر Aladhan.com. جميع الأذكار والأدعية من مصادر صحيحة.',
+    hijriMonths:['محرم','صفر','ربيع الأول','ربيع الثاني','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'],
+    azkarCats:['أذكار الصباح','أذكار المساء','بعد الصلاة','قبل النوم','عند الاستيقاظ','عامة'],
+    azkarCatsId:['morning','evening','afterPrayer','sleep','wakeup','general'],
+    duaaCats:['من القرآن','من السنة','يومية'],
+    duaaCatsId:['quranic','prophetic','daily'],
+    eventsTitle:'المناسبات الإسلامية ١٤٤٦–١٤٤٧',
+    upcoming:'قادمة',
+    past:'ماضية',
+    daysLeft:'يوم متبقٍ',
+    daysAgo:'يوم مضى',
+    today2:'اليوم!',
+    methodsList:[
+      {v:'1',l:'رابطة العالم الإسلامي'},
+      {v:'2',l:'جمعية إسنا (أمريكا الشمالية)'},
+      {v:'3',l:'الهيئة المصرية العامة'},
+      {v:'4',l:'أم القرى (مكة المكرمة)'},
+      {v:'5',l:'جامعة العلوم الإسلامية، كراتشي'},
+      {v:'7',l:'معهد الجيوفيزياء، طهران'},
+      {v:'8',l:'منطقة الخليج'},
+      {v:'9',l:'الكويت'},
+      {v:'10',l:'قطر'},
+      {v:'11',l:'سنغافورة'},
+      {v:'12',l:'الاتحاد الفرنسي للمنظمات الإسلامية'},
+      {v:'13',l:'رئاسة الشؤون الدينية (تركيا)'},
+      {v:'15',l:'لجنة رؤية الهلال'},
+    ],
+    recite:'اقرأ',times:'مرة',reset:'إعادة',
+    count:'العدد',of:'/',
+  },
+  fr:{
+    app:'Salah',lang:'Français',dir:'ltr',
+    nav:['Prière','Azkar','Tasbih',"Du'ā",'Qibla','Événements','Réglages'],
+    prayers:['Fajr','Lever','Dhuhr','Asr','Maghrib','Isha'],
+    prayersAr:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],
+    next:'Prochaine prière',in:'dans',at:'à',
+    loading:'Chargement des horaires…',
+    locating:'Détection de la position…',
+    locErr:'L\'accès à la localisation est requis.',
+    allowLoc:'Autoriser la localisation',
+    apiErr:'Impossible de récupérer les horaires. Vérifiez votre connexion.',
+    retry:'Réessayer',
+    today:'Aujourd\'hui',
+    passed:'Passée',
+    nextLabel:'SUIVANTE',
+    method:'Méthode de calcul',
+    school:'Calcul Asr',
+    schools:['Chafi\'i / Maliki / Hanbali','Hanafi'],
+    language:'Langue',
+    notifications:'Notifications',
+    notifOn:'Activées',notifOff:'Désactivées',
+    qibla:'Direction de la Qibla',
+    from:'depuis le nord',
+    about:'À propos',
+    aboutText:'Horaires calculés via Aladhan.com. Tous les Azkar & Du\'a proviennent de Hadith authentiques.',
+    hijriMonths:['Mouharram','Safar','Rabî\' al-Awwal','Rabî\' al-Thânî','Joumâdâ al-Awwal','Joumâdâ al-Thânî','Rajab','Cha\'bân','Ramadân','Chawwâl','Dhûl-Qi\'da','Dhûl-Hijja'],
+    azkarCats:['Matin','Soir','Après la prière','Avant le sommeil','Au réveil','Général'],
+    azkarCatsId:['morning','evening','afterPrayer','sleep','wakeup','general'],
+    duaaCats:['Coraniques','Prophétiques','Quotidiens'],
+    duaaCatsId:['quranic','prophetic','daily'],
+    eventsTitle:'Événements islamiques 1446–1447 H',
+    upcoming:'À venir',past:'Passé',daysLeft:'jours restants',daysAgo:'jours passés',today2:'Aujourd\'hui!',
+    methodsList:[{v:'1',l:'Ligue Islamique Mondiale'},{v:'2',l:'ISNA (Amérique du Nord)'},{v:'3',l:'Autorité égyptienne'},{v:'4',l:'Umm al-Qura (La Mecque)'},{v:'5',l:'Université islamique de Karachi'},{v:'7',l:'Institut de géophysique de Téhéran'},{v:'8',l:'Région du Golfe'},{v:'9',l:'Koweït'},{v:'10',l:'Qatar'},{v:'11',l:'Singapour'},{v:'12',l:'UOIF (France)'},{v:'13',l:'Diyanet (Turquie)'},{v:'15',l:'Comité de visibilité du croissant'},],
+    recite:'Réciter',times:'fois',reset:'Réinitialiser',count:'Compteur',of:'/',
+  },
+  tr:{
+    app:'Salah',lang:'Türkçe',dir:'ltr',
+    nav:['Namaz','Zikir','Tesbih','Dua','Kıble','Etkinlikler','Ayarlar'],
+    prayers:['Sabah','Güneş','Öğle','İkindi','Akşam','Yatsı'],
+    prayersAr:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],
+    next:'Sıradaki Namaz',in:'sonra',at:'de',
+    loading:'Namaz vakitleri yükleniyor…',
+    locating:'Konum tespit ediliyor…',
+    locErr:'Namaz vakitleri için konum izni gereklidir.',
+    allowLoc:'Konuma İzin Ver',
+    apiErr:'Namaz vakitleri alınamadı. Bağlantınızı kontrol edin.',
+    retry:'Tekrar Dene',
+    today:'Bugün',passed:'Geçti',nextLabel:'SIRADAKI',
+    method:'Hesap Yöntemi',school:'İkindi Hesabı',
+    schools:['Şafii / Maliki / Hanbeli','Hanefi'],
+    language:'Dil',notifications:'Bildirimler',notifOn:'Açık',notifOff:'Kapalı',
+    qibla:'Kıble Yönü',from:'kuzeyden',about:'Hakkında',
+    aboutText:'Namaz vakitleri Aladhan.com üzerinden hesaplanmaktadır. Tüm zikirler ve dualar sahih hadislerden alınmıştır.',
+    hijriMonths:['Muharrem','Safer','Rebî\'ül-Evvel','Rebî\'ül-Âhir','Cemâziyel-Evvel','Cemâziyel-Âhir','Recep','Şaban','Ramazan','Şevval','Zilkade','Zilhicce'],
+    azkarCats:['Sabah Zikirleri','Akşam Zikirleri','Namaz Sonrası','Uyku Öncesi','Uyanışta','Genel'],
+    azkarCatsId:['morning','evening','afterPrayer','sleep','wakeup','general'],
+    duaaCats:['Kuran\'dan','Hadisten','Günlük'],
+    duaaCatsId:['quranic','prophetic','daily'],
+    eventsTitle:'İslami Etkinlikler 1446–1447 H',
+    upcoming:'Yaklaşan',past:'Geçmiş',daysLeft:'gün kaldı',daysAgo:'gün önce',today2:'Bugün!',
+    methodsList:[{v:'1',l:'İslam Dünya Birliği'},{v:'2',l:'ISNA (Kuzey Amerika)'},{v:'3',l:'Mısır Genel Otoritesi'},{v:'4',l:'Ümmü\'l-Kurâ (Mekke)'},{v:'5',l:'İslam Bilimleri Üniversitesi, Karaçi'},{v:'7',l:'Jeofizik Enstitüsü, Tahran'},{v:'8',l:'Körfez Bölgesi'},{v:'9',l:'Kuveyt'},{v:'10',l:'Katar'},{v:'11',l:'Singapur'},{v:'12',l:'Fransa İslam Örgütleri'},{v:'13',l:'Diyanet İşleri Başkanlığı'},{v:'15',l:'Hilal Gözlem Komitesi'},],
+    recite:'Oku',times:'kez',reset:'Sıfırla',count:'Sayaç',of:'/',
+  },
+  ur:{
+    app:'نماز',lang:'اردو',dir:'rtl',
+    nav:['نماز','اذکار','تسبیح','دعا','قبلہ','واقعات','ترتیبات'],
+    prayers:['فجر','طلوعِ آفتاب','ظہر','عصر','مغرب','عشاء'],
+    prayersAr:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],
+    next:'اگلی نماز',in:'میں',at:'بجے',
+    loading:'نماز کے اوقات لوڈ ہو رہے ہیں…',
+    locating:'مقام معلوم ہو رہا ہے…',
+    locErr:'نماز کے اوقات کے لیے مقام تک رسائی ضروری ہے۔',
+    allowLoc:'مقام کی اجازت دیں',
+    apiErr:'نماز کے اوقات حاصل نہیں ہو سکے۔',
+    retry:'دوبارہ کوشش',
+    today:'آج',passed:'گزر گئی',nextLabel:'اگلی',
+    method:'حساب کا طریقہ',school:'عصر کا حساب',
+    schools:['شافعی / مالکی / حنبلی','حنفی'],
+    language:'زبان',notifications:'اطلاعات',notifOn:'آن',notifOff:'آف',
+    qibla:'قبلہ کی سمت',from:'شمال سے',about:'معلومات',
+    aboutText:'نماز کے اوقات Aladhan.com کے ذریعے حاصل کیے جاتے ہیں۔',
+    hijriMonths:['محرم','صفر','ربیع الاول','ربیع الثانی','جمادی الاول','جمادی الثانی','رجب','شعبان','رمضان','شوال','ذوالقعدہ','ذوالحجہ'],
+    azkarCats:['صبح کے اذکار','شام کے اذکار','نماز کے بعد','سونے سے پہلے','جاگنے پر','عام'],
+    azkarCatsId:['morning','evening','afterPrayer','sleep','wakeup','general'],
+    duaaCats:['قرآنی','نبوی','روزمرہ'],
+    duaaCatsId:['quranic','prophetic','daily'],
+    eventsTitle:'اسلامی تقریبات ١٤٤٦–١٤٤٧',
+    upcoming:'آنے والی',past:'گزری',daysLeft:'دن باقی',daysAgo:'دن پہلے',today2:'آج!',
+    methodsList:[{v:'1',l:'مسلم ورلڈ لیگ'},{v:'2',l:'ISNA (شمالی امریکہ)'},{v:'3',l:'مصری اتھارٹی'},{v:'4',l:'ام القریٰ (مکہ)'},{v:'5',l:'یونیورسٹی آف اسلامک سائنسز، کراچی'},{v:'7',l:'جیوفزکس انسٹی ٹیوٹ، تہران'},{v:'8',l:'خلیجی خطہ'},{v:'9',l:'کویت'},{v:'10',l:'قطر'},{v:'11',l:'سنگاپور'},{v:'12',l:'فرانس'},{v:'13',l:'ترکی ڈیانت'},{v:'15',l:'ہلال مشاہدہ کمیٹی'},],
+    recite:'پڑھیں',times:'بار',reset:'دوبارہ',count:'گنتی',of:'/',
+  },
+  id:{
+    app:'Salah',lang:'Indonesia',dir:'ltr',
+    nav:['Shalat','Dzikir','Tasbih','Doa','Kiblat','Acara','Pengaturan'],
+    prayers:['Subuh','Terbit','Zuhur','Ashar','Maghrib','Isya'],
+    prayersAr:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],
+    next:'Shalat Berikutnya',in:'dalam',at:'pukul',
+    loading:'Memuat waktu shalat…',
+    locating:'Mendeteksi lokasi…',
+    locErr:'Izin lokasi diperlukan untuk waktu shalat.',
+    allowLoc:'Izinkan Lokasi',
+    apiErr:'Gagal memuat waktu shalat. Periksa koneksi Anda.',
+    retry:'Coba Lagi',
+    today:'Hari ini',passed:'Lewat',nextLabel:'BERIKUTNYA',
+    method:'Metode Perhitungan',school:'Perhitungan Ashar',
+    schools:['Syafi\'i / Maliki / Hambali','Hanafi'],
+    language:'Bahasa',notifications:'Notifikasi',notifOn:'Aktif',notifOff:'Nonaktif',
+    qibla:'Arah Kiblat',from:'dari utara',about:'Tentang',
+    aboutText:'Waktu shalat dihitung melalui Aladhan.com. Semua dzikir & doa bersumber dari hadits shahih.',
+    hijriMonths:['Muharram','Shafar','Rabiul Awal','Rabiul Akhir','Jumadil Awal','Jumadil Akhir','Rajab','Syakban','Ramadan','Syawal','Dzulkaidah','Dzulhijjah'],
+    azkarCats:['Dzikir Pagi','Dzikir Petang','Setelah Shalat','Sebelum Tidur','Bangun Tidur','Umum'],
+    azkarCatsId:['morning','evening','afterPrayer','sleep','wakeup','general'],
+    duaaCats:['Dari Al-Quran','Dari Sunnah','Keseharian'],
+    duaaCatsId:['quranic','prophetic','daily'],
+    eventsTitle:'Acara Islam 1446–1447 H',
+    upcoming:'Akan Datang',past:'Telah Berlalu',daysLeft:'hari lagi',daysAgo:'hari lalu',today2:'Hari Ini!',
+    methodsList:[{v:'1',l:'Muslim World League'},{v:'2',l:'ISNA (Amerika Utara)'},{v:'3',l:'Otoritas Umum Mesir'},{v:'4',l:'Umm al-Qura (Makkah)'},{v:'5',l:'Universitas Ilmu Islam, Karachi'},{v:'7',l:'Institut Geofisika, Tehran'},{v:'8',l:'Kawasan Teluk'},{v:'9',l:'Kuwait'},{v:'10',l:'Qatar'},{v:'11',l:'Singapura'},{v:'12',l:'Organisasi Islam Prancis'},{v:'13',l:'Diyanet (Turki)'},{v:'15',l:'Komite Rukyatul Hilal'},],
+    recite:'Baca',times:'kali',reset:'Reset',count:'Hitungan',of:'/',
+  },
+  ms:{
+    app:'Solat',lang:'Melayu',dir:'ltr',
+    nav:['Solat','Zikir','Tasbih','Doa','Kiblat','Acara','Tetapan'],
+    prayers:['Subuh','Syuruk','Zohor','Asar','Maghrib','Isyak'],
+    prayersAr:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],
+    next:'Solat Seterusnya',in:'dalam',at:'pukul',
+    loading:'Memuatkan waktu solat…',
+    locating:'Mengesan lokasi…',
+    locErr:'Kebenaran lokasi diperlukan.',
+    allowLoc:'Benarkan Lokasi',
+    apiErr:'Gagal mendapatkan waktu solat.',
+    retry:'Cuba Semula',
+    today:'Hari Ini',passed:'Lepas',nextLabel:'SETERUSNYA',
+    method:'Kaedah Pengiraan',school:'Pengiraan Asar',
+    schools:['Syafi\'i / Maliki / Hambali','Hanafi'],
+    language:'Bahasa',notifications:'Pemberitahuan',notifOn:'Aktif',notifOff:'Tidak Aktif',
+    qibla:'Arah Kiblat',from:'dari utara',about:'Tentang',
+    aboutText:'Waktu solat dikira melalui Aladhan.com. Semua zikir & doa dari hadith sahih.',
+    hijriMonths:['Muharram','Safar','Rabiulawal','Rabiulakhir','Jamadilawal','Jamadilakhir','Rejab','Syaaban','Ramadan','Syawal','Zulkaedah','Zulhijjah'],
+    azkarCats:['Zikir Pagi','Zikir Petang','Selepas Solat','Sebelum Tidur','Bangun Tidur','Umum'],
+    azkarCatsId:['morning','evening','afterPrayer','sleep','wakeup','general'],
+    duaaCats:['Dari Al-Quran','Dari Sunnah','Harian'],
+    duaaCatsId:['quranic','prophetic','daily'],
+    eventsTitle:'Acara Islam 1446–1447 H',
+    upcoming:'Akan Datang',past:'Sudah Berlalu',daysLeft:'hari lagi',daysAgo:'hari lepas',today2:'Hari Ini!',
+    methodsList:[{v:'1',l:'Kesatuan Islam Sedunia'},{v:'2',l:'ISNA (Amerika Utara)'},{v:'3',l:'Pihak Berkuasa Mesir'},{v:'4',l:'Umm al-Qura (Makkah)'},{v:'5',l:'Universiti Sains Islam, Karachi'},{v:'7',l:'Institut Geofizik, Tehran'},{v:'8',l:'Rantau Teluk'},{v:'9',l:'Kuwait'},{v:'10',l:'Qatar'},{v:'11',l:'Singapura'},{v:'12',l:'Organisasi Islam Perancis'},{v:'13',l:'Diyanet (Turki)'},{v:'15',l:'Jawatankuasa Rukyah'},],
+    recite:'Baca',times:'kali',reset:'Set Semula',count:'Kiraan',of:'/',
+  },
+  es:{
+    app:'Salah',lang:'Español',dir:'ltr',
+    nav:['Oración','Azkar','Tasbih',"Du'ā",'Qibla','Eventos','Ajustes'],
+    prayers:['Fajr','Amanecer','Dhuhr','Asr','Maghrib','Isha'],
+    prayersAr:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],
+    next:'Próxima Oración',in:'en',at:'a las',
+    loading:'Cargando horarios de oración…',
+    locating:'Detectando ubicación…',
+    locErr:'Se requiere acceso a la ubicación.',
+    allowLoc:'Permitir Ubicación',
+    apiErr:'No se pudo cargar los horarios. Revisa tu conexión.',
+    retry:'Reintentar',
+    today:'Hoy',passed:'Pasada',nextLabel:'PRÓXIMA',
+    method:'Método de Cálculo',school:'Cálculo Asr',
+    schools:['Shafi\'i / Maliki / Hanbali','Hanafi'],
+    language:'Idioma',notifications:'Notificaciones',notifOn:'Activadas',notifOff:'Desactivadas',
+    qibla:'Dirección de la Qibla',from:'desde el norte',about:'Acerca de',
+    aboutText:'Horarios calculados mediante Aladhan.com. Todos los Azkar y Du\'a provienen de Hadith auténticos.',
+    hijriMonths:['Muharram','Safar','Rabī\' al-Awwal','Rabī\' al-Thānī','Jumādā al-Awwal','Jumādā al-Thānī','Rayab','Sha\'bān','Ramadán','Shawwāl','Dhū al-Qi\'dah','Dhū al-Ḥijyah'],
+    azkarCats:['Mañana','Tarde','Tras la Oración','Antes de Dormir','Al Despertar','General'],
+    azkarCatsId:['morning','evening','afterPrayer','sleep','wakeup','general'],
+    duaaCats:['Coránicas','Proféticas','Cotidianas'],
+    duaaCatsId:['quranic','prophetic','daily'],
+    eventsTitle:'Eventos Islámicos 1446–1447 H',
+    upcoming:'Próximos',past:'Pasados',daysLeft:'días restantes',daysAgo:'días pasados',today2:'¡Hoy!',
+    methodsList:[{v:'1',l:'Liga Mundial Islámica'},{v:'2',l:'ISNA (América del Norte)'},{v:'3',l:'Autoridad General de Egipto'},{v:'4',l:'Umm al-Qura (La Meca)'},{v:'5',l:'Universidad de Ciencias Islámicas, Karachi'},{v:'7',l:'Instituto de Geofísica, Teherán'},{v:'8',l:'Región del Golfo'},{v:'9',l:'Kuwait'},{v:'10',l:'Catar'},{v:'11',l:'Singapur'},{v:'12',l:'Organizaciones Islámicas de Francia'},{v:'13',l:'Diyanet (Turquía)'},{v:'15',l:'Comité de avistamiento de la luna'},],
+    recite:'Recitar',times:'veces',reset:'Restablecer',count:'Contador',of:'/',
+  },
+  de:{
+    app:'Salah',lang:'Deutsch',dir:'ltr',
+    nav:['Gebet','Azkar','Tasbih',"Du'ā",'Qibla','Events','Einstellungen'],
+    prayers:['Fadschr','Sonnenaufgang','Dhuhr','Asr','Maghrib','Isha'],
+    prayersAr:['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'],
+    next:'Nächstes Gebet',in:'in',at:'um',
+    loading:'Gebetszeiten werden geladen…',
+    locating:'Standort wird ermittelt…',
+    locErr:'Standortzugriff ist für Gebetszeiten erforderlich.',
+    allowLoc:'Standort erlauben',
+    apiErr:'Gebetszeiten konnten nicht abgerufen werden.',
+    retry:'Erneut versuchen',
+    today:'Heute',passed:'Vergangen',nextLabel:'NÄCHSTE',
+    method:'Berechnungsmethode',school:'Asr-Berechnung',
+    schools:['Schafi\'i / Maliki / Hanbali','Hanafi'],
+    language:'Sprache',notifications:'Benachrichtigungen',notifOn:'Ein',notifOff:'Aus',
+    qibla:'Qibla-Richtung',from:'von Norden',about:'Über',
+    aboutText:'Gebetszeiten werden über Aladhan.com berechnet. Alle Azkar & Du\'a stammen aus authentischen Hadithen.',
+    hijriMonths:['Muharram','Safar','Rabī\' al-Awwal','Rabī\' al-Thānī','Jumādā al-Awwal','Jumādā al-Thānī','Radschab','Scha\'bān','Ramadān','Schawwāl','Dhū al-Qi\'da','Dhū al-Hiddscha'],
+    azkarCats:['Morgengebete','Abendgebete','Nach dem Gebet','Vor dem Schlafen','Beim Aufwachen','Allgemein'],
+    azkarCatsId:['morning','evening','afterPrayer','sleep','wakeup','general'],
+    duaaCats:['Koranische','Prophetische','Tägliche'],
+    duaaCatsId:['quranic','prophetic','daily'],
+    eventsTitle:'Islamische Ereignisse 1446–1447 H',
+    upcoming:'Bevorstehend',past:'Vergangen',daysLeft:'Tage verbleibend',daysAgo:'Tage vergangen',today2:'Heute!',
+    methodsList:[{v:'1',l:'Muslimische Weltliga'},{v:'2',l:'ISNA (Nordamerika)'},{v:'3',l:'Ägyptische Generalbehörde'},{v:'4',l:'Umm al-Qura (Mekka)'},{v:'5',l:'Universität der Islamischen Wissenschaften, Karachi'},{v:'7',l:'Geophysik-Institut, Teheran'},{v:'8',l:'Golfregion'},{v:'9',l:'Kuwait'},{v:'10',l:'Katar'},{v:'11',l:'Singapur'},{v:'12',l:'Islamische Organisationen Frankreichs'},{v:'13',l:'Diyanet (Türkei)'},{v:'15',l:'Halbmond-Sichtungskomitee'},],
+    recite:'Rezitieren',times:'Mal',reset:'Zurücksetzen',count:'Zähler',of:'/',
+  },
+};
+
+// =============================================
+// AZKAR DATA
+// =============================================
+const AZKAR_DATA = {
+  morning:[
+    {
+      ar:'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ',
+      tl:'Allāhu lā ilāha illā Huwa, Al-Ḥayyul-Qayyūm, lā ta\'khudhuhu sinatun wa lā nawm, lahu mā fis-samāwāti wa mā fil-arḍ',
+      t:{en:'Allah – there is no deity except Him, the Ever-Living, the Sustainer of existence. Neither drowsiness nor sleep overtakes Him.',fr:'Allah – il n\'y a de divinité que Lui, le Vivant, le Subsistant par Lui-même. Ni somnolence ni sommeil ne Le saisissent.',tr:'Allah; O\'ndan başka ilah yoktur. Diridir, Kayyûm\'dur. Onu ne uyuklama ne de uyku tutar.',id:'Allah, tidak ada tuhan selain Dia, Yang Maha Hidup, Yang terus-menerus mengurus makhluk-Nya. Dia tidak mengantuk dan tidak tidur.',ur:'اللہ، اس کے سوا کوئی معبود نہیں۔ وہ ہمیشہ زندہ اور قائم رہنے والا ہے۔ اسے نہ اونگھ آتی ہے نہ نیند۔'},
+      count:1,ref:'Quran 2:255 – Āyat al-Kursī',quran:true
+    },
+    {
+      ar:'قُلْ هُوَ اللَّهُ أَحَدٌ ۞ اللَّهُ الصَّمَدُ ۞ لَمْ يَلِدْ وَلَمْ يُولَدْ ۞ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ',
+      tl:'Qul Huwa Allāhu Aḥad, Allāhus-Ṣamad, Lam yalid wa lam yūlad, wa lam yakun lahu kufuwan aḥad',
+      t:{en:'Say: He is Allah, the One. Allah, the Self-Sufficient. He neither begets nor was begotten, and there is none comparable to Him.',fr:'Dis: Il est Allah, l\'Unique. Allah, l\'Absolu. Il n\'a pas engendré ni n\'a été engendré, et nul n\'est égal à Lui.',tr:'De ki: O Allah tektir. Allah Samed\'dir. O doğurmamış ve doğurulmamıştır. Hiçbir şey O\'na denk değildir.',id:'Katakanlah: Dialah Allah Yang Maha Esa. Allah adalah Tuhan yang bergantung kepada-Nya segala sesuatu. Dia tidak beranak dan tidak pula diperanakkan. Dan tidak ada seorangpun yang setara dengan-Nya.',ur:'کہو: وہ اللہ ایک ہے۔ اللہ بے نیاز ہے۔ نہ اس نے کسی کو جنا اور نہ وہ جنا گیا، اور کوئی اس کا ہمسر نہیں۔'},
+      count:3,ref:'Quran 112 – Al-Ikhlāṣ',quran:true
+    },
+    {
+      ar:'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+      tl:'Aṣbaḥnā wa aṣbaḥal-mulku lillāh, walḥamdu lillāh, lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku walahul-ḥamd, wa Huwa \'alā kulli shay\'in qadīr',
+      t:{en:'We have entered the morning, and sovereignty belongs to Allah. Praise be to Allah. There is no deity but Allah alone, without partners. To Him belongs sovereignty and praise, and He is over all things capable.',fr:'Nous avons atteint le matin et le règne appartient à Allah. Louange à Allah. Il n\'y a de divinité qu\'Allah, Seul, sans associé.',tr:'Biz ve mülk sabaha erdi; Allah\'a hamdolsun. Allah\'tan başka ilah yoktur, O tektir.',id:'Kami telah memasuki waktu pagi dan kerajaan hanya milik Allah. Segala puji bagi Allah. Tidak ada tuhan selain Allah semata, tidak ada sekutu bagi-Nya.',ur:'ہم نے صبح کی اور اللہ کی بادشاہت نے صبح کی۔ تمام تعریف اللہ کے لیے ہے۔'},
+      count:1,ref:'Muslim'
+    },
+    {
+      ar:'اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ',
+      tl:'Allāhumma bika aṣbaḥnā, wa bika amsaynā, wa bika naḥyā, wa bika namūt, wa ilayk-an-nushūr',
+      t:{en:'O Allah, by Your grace we have reached the morning and by Your grace we have reached the evening. By You we live and by You we die, and to You is the resurrection.',fr:'Ô Allah, c\'est par Toi que nous entrons dans le matin et dans le soir. C\'est par Toi que nous vivons et mourons, et vers Toi est le retour.',tr:'Allah\'ım! Senin yardımınla sabahladık, senin yardımınla akşamladık; seninle yaşar, seninle ölürüz.',id:'Ya Allah, dengan-Mu kami memasuki pagi dan dengan-Mu kami memasuki petang. Dengan-Mu kami hidup dan dengan-Mu kami mati.',ur:'اے اللہ! تیری توفیق سے ہم نے صبح کی اور تیری توفیق سے ہم نے شام کی۔'},
+      count:1,ref:'Abu Dawud'
+    },
+    {
+      ar:'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+      tl:'Allāhumma anta rabbī lā ilāha illā ant, khalaqtanī wa anā \'abduk, wa anā \'alā \'ahdika wa wa\'dika mastaṭa\'t, a\'ūdhu bika min sharri mā ṣana\'t',
+      t:{en:'O Allah, You are my Lord. There is no deity but You. You created me and I am Your servant. I am upon Your covenant and promise to the best of my ability. I seek refuge in You from the evil of what I have done. I acknowledge Your blessings upon me. I acknowledge my sins, so forgive me.',fr:'Ô Allah, Tu es mon Seigneur. Il n\'y a pas de divinité en dehors de Toi. Tu m\'as créé et je suis Ton serviteur. Je reconnais Tes faveurs sur moi et mes péchés.',tr:'Allah\'ım! Sen benim Rabb\'imsin. Senden başka ilah yoktur. Beni yaratan Sensin ve ben Senin kulunum.',id:'Ya Allah, Engkau adalah Tuhanku. Tidak ada tuhan selain Engkau. Engkau yang menciptakanku dan aku adalah hamba-Mu.',ur:'اے اللہ! تو میرا رب ہے۔ تیرے سوا کوئی معبود نہیں۔ تو نے مجھے پیدا کیا اور میں تیرا بندہ ہوں۔'},
+      count:1,ref:'Bukhari – Sayyid al-Istighfār'
+    },
+    {
+      ar:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',
+      tl:'Subḥānallāhi wa biḥamdih',
+      t:{en:'Glory be to Allah and all praise is due to Him.',fr:'Gloire à Allah et louange à Lui.',tr:'Allah\'ı hamd ile tesbih ederim.',id:'Mahasuci Allah dan dengan memuji-Nya.',ur:'اللہ پاک ہے اور اسی کی تعریف ہے۔'},
+      count:100,ref:'Bukhari & Muslim'
+    },
+  ],
+  evening:[
+    {
+      ar:'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ',
+      tl:'Allāhu lā ilāha illā Huwa, Al-Ḥayyul-Qayyūm, lā ta\'khudhuhu sinatun wa lā nawm',
+      t:{en:'Allah – there is no deity except Him, the Ever-Living, the Sustainer. Neither drowsiness nor sleep overtakes Him.',fr:'Allah – il n\'y a de divinité que Lui, le Vivant, le Subsistant. Ni somnolence ni sommeil ne Le saisissent.',tr:'Allah; O\'ndan başka ilah yoktur, Diridir, Kayyûm\'dur.',id:'Allah, tidak ada tuhan selain Dia, Yang Maha Hidup lagi terus-menerus mengurus makhluk-Nya.',ur:'اللہ، اس کے سوا کوئی معبود نہیں۔ وہ ہمیشہ زندہ اور قائم ہے۔'},
+      count:1,ref:'Quran 2:255 – Āyat al-Kursī',quran:true
+    },
+    {
+      ar:'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ',
+      tl:'Amsaynā wa amsal-mulku lillāh, walḥamdu lillāh, lā ilāha illallāhu waḥdahu lā sharīka lah',
+      t:{en:'We have entered the evening, and sovereignty belongs to Allah alone, with no partner. To Him belongs sovereignty and praise.',fr:'Nous avons atteint le soir et le règne appartient à Allah. Louange à Allah. Il n\'y a de divinité qu\'Allah, Seul.',tr:'Biz ve mülk akşama erdi. Hamd Allah\'a aittir. Allah\'tan başka ilah yoktur.',id:'Kami telah memasuki waktu sore dan kerajaan hanya milik Allah.',ur:'ہم نے شام کی اور اللہ کی بادشاہت نے شام کی۔'},
+      count:1,ref:'Muslim'
+    },
+    {
+      ar:'اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ',
+      tl:'Allāhumma bika amsaynā, wa bika aṣbaḥnā, wa bika naḥyā, wa bika namūt, wa ilayk-al-maṣīr',
+      t:{en:'O Allah, by Your grace we have reached the evening and the morning. By You we live and by You we die, and to You is the final return.',fr:'Ô Allah, c\'est par Toi que nous entrons dans le soir et le matin. C\'est par Toi que nous vivons et mourons, et vers Toi est le retour final.',tr:'Allah\'ım! Senin yardımınla akşamladık, Senin yardımınla sabahladık.',id:'Ya Allah, dengan-Mu kami memasuki petang dan pagi. Dengan-Mu kami hidup dan mati.',ur:'اے اللہ! تیری توفیق سے ہم نے شام کی اور تیری توفیق سے صبح کی۔'},
+      count:1,ref:'Abu Dawud'
+    },
+    {
+      ar:'أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ',
+      tl:'A\'ūdhu bi kalimātillāhit-tāmmāti min sharri mā khalaq',
+      t:{en:'I seek refuge in the perfect words of Allah from the evil of what He has created.',fr:'Je cherche refuge dans les paroles parfaites d\'Allah contre le mal de ce qu\'Il a créé.',tr:'Allah\'ın yarattıklarının şerrinden, O\'nun eksiksiz kelimelerine sığınırım.',id:'Aku berlindung dengan kalimat-kalimat Allah yang sempurna dari kejahatan makhluk yang Dia ciptakan.',ur:'میں اللہ کے کامل کلمات کی پناہ لیتا ہوں اس کی تمام مخلوق کے شر سے۔'},
+      count:3,ref:'Muslim'
+    },
+    {
+      ar:'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ',
+      tl:'Allāhumma innī as\'alukal-\'afwa wal-\'āfiyata fid-dunyā wal-ākhirah',
+      t:{en:'O Allah, I ask You for pardon and well-being in this life and the next.',fr:'Ô Allah, je Te demande le pardon et la santé dans ce bas monde et dans l\'au-delà.',tr:'Allah\'ım! Senden dünyada ve ahirette af ve afiyet istiyorum.',id:'Ya Allah, sesungguhnya aku memohon ampunan dan keselamatan di dunia dan akhirat.',ur:'اے اللہ! میں دنیا اور آخرت میں معافی اور عافیت کا سوال کرتا ہوں۔'},
+      count:1,ref:'Ibn Majah'
+    },
+  ],
+  afterPrayer:[
+    {
+      ar:'أَسْتَغْفِرُ اللَّهَ',
+      tl:'Astaghfirullāh',
+      t:{en:'I seek forgiveness from Allah.',fr:'Je demande pardon à Allah.',tr:'Allah\'tan mağfiret dilerim.',id:'Aku memohon ampun kepada Allah.',ur:'میں اللہ سے مغفرت مانگتا ہوں۔'},
+      count:3,ref:'Muslim'
+    },
+    {
+      ar:'اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ ذَا الْجَلَالِ وَالْإِكْرَامِ',
+      tl:'Allāhumma antas-salām wa minkas-salām, tabārakta dhāl-jalāli wal-ikrām',
+      t:{en:'O Allah, You are Peace and from You comes peace. Blessed are You, O Possessor of Majesty and Honor.',fr:'Ô Allah, Tu es la Paix et c\'est de Toi que vient la paix. Tu es béni, Ô Possesseur de la Majesté et de la Générosité.',tr:'Allah\'ım! Sen selamsın, selamet senden gelir. Yücelik ve ikram sahibi olan Sensin.',id:'Ya Allah, Engkau adalah As-Salam (Yang Mahasejahtera) dan dari-Mu datang kesejahteraan. Engkau Mahaberkah wahai Dzat Yang Memiliki Keagungan dan Kemuliaan.',ur:'اے اللہ! تو سلام ہے اور تجھ سے ہی سلامتی ہے۔ تو بابرکت ہے اے جلال و اکرام والے۔'},
+      count:1,ref:'Muslim'
+    },
+    {
+      ar:'سُبْحَانَ اللَّهِ (٣٣) • الْحَمْدُ لِلَّهِ (٣٣) • اللَّهُ أَكْبَرُ (٣٣) • لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+      tl:'Subḥānallāh (33) · Al-ḥamdu lillāh (33) · Allāhu Akbar (33) · Lā ilāha illallāhu waḥdahu lā sharīka lah…',
+      t:{en:'Glory be to Allah (33×), Praise be to Allah (33×), Allah is Greatest (33×), then: There is no deity but Allah alone, with no partner.',fr:'Gloire à Allah (33×), Louange à Allah (33×), Allah est le plus Grand (33×), puis: Il n\'y a de divinité qu\'Allah seul.',tr:'Subhanallah (33×), Elhamdülillah (33×), Allahu Ekber (33×), ardından: Allah\'tan başka ilah yoktur.',id:'Subhanallah (33×), Alhamdulillah (33×), Allahu Akbar (33×), kemudian: Tidak ada tuhan selain Allah semata.',ur:'سبحان اللہ ۳۳ بار، الحمد للہ ۳۳ بار، اللہ اکبر ۳۳ بار، پھر: لا الہ الا اللہ وحدہ لا شریک لہ۔'},
+      count:1,ref:'Muslim – Post-prayer Tasbīḥ'
+    },
+    {
+      ar:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',
+      tl:'Lā ilāha illallāhu waḥdahu lā sharīka lah, lahul-mulku walahul-ḥamd, yuḥyī wa yumīt, wa Huwa \'alā kulli shay\'in qadīr',
+      t:{en:'There is no deity but Allah alone, without partners. To Him belongs sovereignty and all praise. He gives life and causes death, and He is over all things capable.',fr:'Il n\'y a de divinité qu\'Allah, Seul, sans associé. À Lui la souveraineté et la louange. Il donne la vie et fait mourir.',tr:'Allah\'tan başka ilah yoktur. O tektir, ortağı yoktur. Mülk O\'nundur.',id:'Tidak ada tuhan selain Allah semata, tidak ada sekutu bagi-Nya. Milik-Nya kerajaan dan bagi-Nya segala pujian.',ur:'اللہ کے سوا کوئی معبود نہیں، اکیلا ہے، کوئی شریک نہیں۔ اسی کی بادشاہت اور اسی کی تعریف ہے۔'},
+      count:10,ref:'Tirmidhi'
+    },
+  ],
+  sleep:[
+    {
+      ar:'بِسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
+      tl:'Bismika Allāhumma amūtu wa aḥyā',
+      t:{en:'In Your name, O Allah, I die and I live.',fr:'En Ton nom, ô Allah, je meurs et je vis.',tr:'Allah\'ım! Senin adınla ölür ve dirilrim.',id:'Dengan nama-Mu ya Allah, aku mati dan aku hidup.',ur:'اے اللہ! تیرے نام پر مرتا اور جیتا ہوں۔'},
+      count:1,ref:'Bukhari'
+    },
+    {
+      ar:'اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ',
+      tl:'Allāhumma qinī \'adhābaka yawma tab\'athu \'ibādak',
+      t:{en:'O Allah, protect me from Your punishment on the Day You resurrect Your servants.',fr:'Ô Allah, préserve-moi de Ton châtiment le Jour où Tu ressusciteras Tes serviteurs.',tr:'Allah\'ım! Kullarını dirilttiğin gün beni azabından koru.',id:'Ya Allah, lindungilah aku dari azab-Mu pada hari Engkau membangkitkan hamba-hamba-Mu.',ur:'اے اللہ! جس دن تو اپنے بندوں کو اٹھائے گا مجھے اپنے عذاب سے بچانا۔'},
+      count:3,ref:'Abu Dawud'
+    },
+    {
+      ar:'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا، وَآوَانَا، فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ',
+      tl:'Al-ḥamdu lillāhil-ladhī aṭ\'amanā wa saqānā, wa kafānā, wa āwānā, fakam mimman lā kāfiya lahu wa lā mu\'wī',
+      t:{en:'All praise is due to Allah who fed us, gave us drink, was sufficient for us, and gave us shelter. How many are there who have neither sufficiency nor shelter.',fr:'Louange à Allah qui nous a nourris, abreuvés, suffi et abrités. Combien de ceux qui n\'ont ni suffisance ni abri.',tr:'Bizi yediren, içiren, kâfi gelen ve barındıran Allah\'a hamdolsun.',id:'Segala puji bagi Allah yang telah memberi kami makan, minum, mencukupi, dan memberi tempat berteduh.',ur:'تمام تعریف اللہ کے لیے جس نے ہمیں کھلایا، پلایا، کفایت کی اور ٹھکانہ دیا۔'},
+      count:1,ref:'Muslim'
+    },
+  ],
+  wakeup:[
+    {
+      ar:'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',
+      tl:'Al-ḥamdu lillāhil-ladhī aḥyānā ba\'da mā amātanā wa ilayhin-nushūr',
+      t:{en:'All praise is due to Allah who brought us back to life after causing us to die, and to Him is the resurrection.',fr:'Louange à Allah qui nous a rendus à la vie après nous avoir fait mourir, et c\'est vers Lui que sera la résurrection.',tr:'Bizi öldürdükten sonra tekrar dirilten Allah\'a hamdolsun. Dönüş O\'nadir.',id:'Segala puji bagi Allah yang menghidupkan kami kembali setelah mematikan kami, dan kepada-Nya lah kebangkitan.',ur:'تمام تعریف اللہ کے لیے جس نے ہمیں موت دینے کے بعد زندگی دی اور اسی کی طرف اٹھنا ہے۔'},
+      count:1,ref:'Bukhari'
+    },
+    {
+      ar:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ. سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ',
+      tl:'Lā ilāha illallāhu waḥdahu... Subḥānallāh, walḥamdu lillāh, wa lā ilāha illallāh, wallāhu akbar',
+      t:{en:'There is no deity but Allah alone, no partner. To Him belongs sovereignty and praise, and He is over all things capable. Glory, praise, no god but Allah, Allah is Greatest.',fr:'Il n\'y a de dieu qu\'Allah, Seul, sans associé. Gloire à Allah, louange à Allah, point de divinité qu\'Allah, Allah est le plus Grand.',tr:'Allah\'tan başka ilah yoktur. Subhanallah, Elhamdülillah, Lailaheillallah, Allahu Ekber.',id:'Tidak ada tuhan selain Allah semata... Maha Suci Allah, segala puji bagi Allah, tidak ada tuhan selain Allah, Allah Maha Besar.',ur:'اللہ کے سوا کوئی معبود نہیں... سبحان اللہ، الحمد للہ، لا الہ الا اللہ، اللہ اکبر۔'},
+      count:1,ref:'Tirmidhi'
+    },
+  ],
+  general:[
+    {
+      ar:'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
+      tl:'Subḥānallāhi wa biḥamdih, Subḥānallāhil-\'Aẓīm',
+      t:{en:'Glory be to Allah and all praise is due to Him. Glory be to Allah the Almighty.',fr:'Gloire à Allah et louange à Lui. Gloire à Allah, le Très Grand.',tr:'Allah\'ı hamd ile tesbih ederim. Yüce Allah\'ı tesbih ederim.',id:'Mahasuci Allah dan dengan memuji-Nya. Mahasuci Allah Yang Maha Agung.',ur:'اللہ پاک ہے اور اسی کی تعریف ہے۔ اللہ عظیم کی تسبیح ہے۔'},
+      count:1,ref:'Bukhari & Muslim – beloved to Allah'
+    },
+    {
+      ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+      tl:'Lā ḥawla wa lā quwwata illā billāh',
+      t:{en:'There is no might nor power except through Allah.',fr:'Il n\'y a de force ni de puissance qu\'en Allah.',tr:'Güç ve kudret yalnızca Allah\'a aittir.',id:'Tidak ada daya dan kekuatan kecuali dengan izin Allah.',ur:'کوئی طاقت اور قوت نہیں مگر اللہ کی توفیق سے۔'},
+      count:1,ref:'Bukhari & Muslim'
+    },
+    {
+      ar:'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
+      tl:'Ḥasbunallāhu wa ni\'mal-wakīl',
+      t:{en:'Allah is sufficient for us, and He is the best disposer of affairs.',fr:'Allah nous suffit et quel excellent protecteur Il est.',tr:'Allah bize yeter, O ne güzel vekildir.',id:'Cukuplah Allah bagi kami dan Dia adalah sebaik-baik pelindung.',ur:'ہمیں اللہ کافی ہے اور وہ کتنا اچھا کارساز ہے۔'},
+      count:1,ref:'Quran 3:173',quran:true
+    },
+  ]
+};
+
+// =============================================
+// DUAA DATA
+// =============================================
+const DUAA_DATA = {
+  quranic:[
+    {
+      ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+      tl:'Rabbanā ātinā fid-dunyā ḥasanatan wa fil-ākhirati ḥasanatan wa qinā \'adhāban-nār',
+      t:{en:'Our Lord, give us good in this world and good in the next, and save us from the punishment of the Fire.',fr:'Notre Seigneur, accorde-nous le bien en ce monde et le bien dans l\'au-delà, et préserve-nous du châtiment du Feu.',tr:'Rabbimiz, bize dünyada iyilik ver, ahirette de iyilik ver ve bizi cehennem azabından koru.',id:'Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari azab neraka.',ur:'اے ہمارے رب! ہمیں دنیا میں نیکی دے اور آخرت میں بھی نیکی دے اور ہمیں جہنم کے عذاب سے بچا۔'},
+      ref:'Quran 2:201',quran:true
+    },
+    {
+      ar:'رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي وَاحْلُلْ عُقْدَةً مِّن لِّسَانِي يَفْقَهُوا قَوْلِي',
+      tl:'Rabb-ishraḥ lī ṣadrī wa yassir lī amrī, waḥlul \'uqdatan min lisānī yafqahū qawlī',
+      t:{en:'My Lord, expand my breast, ease my task, and untie the knot in my tongue, that they may understand my words.',fr:'Seigneur, ouvre ma poitrine, facilite-moi ma tâche et dénoue le nœud de ma langue pour qu\'ils comprennent mes paroles.',tr:'Rabbim, göğsüme genişlik ver, işimi kolaylaştır ve dilimin düğümünü çöz ki sözümü anlasınlar.',id:'Ya Tuhanku, lapangkanlah dadaku, mudahkanlah urusanku, dan lepaskanlah kekakuan dari lidahku agar mereka mengerti perkataanku.',ur:'اے میرے رب! میرا سینہ کھول دے، میرا کام آسان کر دے اور میری زبان کی گرہ کھول دے تاکہ لوگ میری بات سمجھیں۔'},
+      ref:'Quran 20:25-28',quran:true
+    },
+    {
+      ar:'رَبِّ زِدْنِي عِلْمًا',
+      tl:'Rabbi zidnī \'ilmā',
+      t:{en:'My Lord, increase me in knowledge.',fr:'Seigneur, accroît ma science.',tr:'Rabbim, ilmimi artır.',id:'Ya Tuhanku, tambahkanlah ilmuku.',ur:'اے میرے رب! مجھے علم میں اضافہ دے۔'},
+      ref:'Quran 20:114',quran:true
+    },
+    {
+      ar:'رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا',
+      tl:'Rabbanā lā tu\'ākhidhnā in nasīnā aw akhṭa\'nā, Rabbanā wa lā taḥmil \'alaynā iṣran kamā ḥamaltahu \'alal-ladhīna min qablinā',
+      t:{en:'Our Lord, do not take us to task if we forget or make a mistake. Our Lord, do not burden us as You burdened those before us.',fr:'Notre Seigneur, ne nous châtie pas si nous oublions ou si nous commettons une erreur. Notre Seigneur, ne nous impose pas un fardeau comme Tu en as imposé à ceux qui nous ont précédés.',tr:'Rabbimiz! Unuttuk ya da yanıldıysak bizi sorumlu tutma. Rabbimiz! Bizden öncekilere yüklediğin yükü bize yükleme.',id:'Ya Tuhan kami, janganlah Engkau hukum kami jika kami lupa atau kami bersalah. Ya Tuhan kami, janganlah Engkau bebankan kepada kami beban yang berat sebagaimana Engkau bebankan kepada orang-orang sebelum kami.',ur:'اے ہمارے رب! اگر ہم بھول جائیں یا غلطی کریں تو ہمارا مواخذہ نہ کر۔'},
+      ref:'Quran 2:286',quran:true
+    },
+  ],
+  prophetic:[
+    {
+      ar:'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى، وَالتُّقَى، وَالْعَفَافَ، وَالْغِنَى',
+      tl:'Allāhumma innī as\'alukal-hudā, wat-tuqā, wal-\'afāfa, wal-ghinā',
+      t:{en:'O Allah, I ask You for guidance, piety, chastity, and contentment.',fr:'Ô Allah, je Te demande la guidée, la piété, la pudeur et l\'aisance.',tr:'Allah\'ım! Senden hidayet, takva, iffet ve zenginlik istiyorum.',id:'Ya Allah, sesungguhnya aku memohon kepada-Mu petunjuk, ketakwaan, kesucian diri, dan kecukupan.',ur:'اے اللہ! میں تجھ سے ہدایت، تقویٰ، پاکدامنی اور بے نیازی کا سوال کرتا ہوں۔'},
+      ref:'Muslim'
+    },
+    {
+      ar:'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ، وَأَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ',
+      tl:'Allāhumma innī a\'ūdhu bika minal-hammi wal-ḥazani, wa a\'ūdhu bika minal-\'ajzi wal-kasali, wa a\'ūdhu bika minal-jubni wal-bukhli, wa a\'ūdhu bika min ghalabatid-dayni wa qahrir-rijāl',
+      t:{en:'O Allah, I seek refuge in You from anxiety and sorrow, weakness and laziness, cowardice and miserliness, the burden of debt and the oppression of men.',fr:'Ô Allah, je cherche refuge en Toi contre l\'inquiétude et la tristesse, la faiblesse et la paresse, la lâcheté et l\'avarice, le fardeau de la dette et l\'oppression des hommes.',tr:'Allah\'ım! Sana sıkıntıdan, kederden, acizlikten, tembellikten, korkaklıktan, cimrilikten, borç yükünden ve insanların baskısından sığınırım.',id:'Ya Allah, aku berlindung kepada-Mu dari kegelisahan dan kesedihan, kelemahan dan kemalasan, sifat pengecut dan kikir, serta dari lilitan hutang dan tekanan orang-orang.',ur:'اے اللہ! میں غم اور فکر سے، کمزوری اور سستی سے، بزدلی اور بخل سے، قرض کے بوجھ اور لوگوں کے ظلم سے تیری پناہ مانگتا ہوں۔'},
+      ref:'Bukhari'
+    },
+    {
+      ar:'اللَّهُمَّ أَصْلِحْ لِي دِينِيَ الَّذِي هُوَ عِصْمَةُ أَمْرِي، وَأَصْلِحْ لِي دُنْيَايَ الَّتِي فِيهَا مَعَاشِي، وَأَصْلِحْ لِي آخِرَتِيَ الَّتِي فِيهَا مَعَادِي',
+      tl:'Allāhumma aṣliḥ lī dīnī alladhī huwa \'iṣmatu amrī, wa aṣliḥ lī dunyāya allatī fīhā ma\'āshī, wa aṣliḥ lī ākhiratī allatī fīhā ma\'ādī',
+      t:{en:'O Allah, rectify for me my religion which is the safeguard of my affairs, my worldly life in which is my livelihood, and my Hereafter to which is my return.',fr:'Ô Allah, améliore pour moi ma religion qui est la sauvegarde de mes affaires, ma vie terrestre en laquelle est ma subsistance, et mon au-delà vers lequel est mon retour.',tr:'Allah\'ım! Din işlerimi düzelt, zira dini sen dünyanın da garantisidir. Dünya işlerimi düzelt, geçimim ondadır. Ahiret işlerimi düzelt, dönüşüm oraya olacak.',id:'Ya Allah, perbaikilah agamaku yang merupakan penjaga urusanku, duniaku yang menjadi tempat hidupku, dan akhiratku yang merupakan tempat kembaliku.',ur:'اے اللہ! میرے دین کو درست کر، جو میرے معاملات کی حفاظت ہے، میری دنیا کو درست کر جس میں میری روزی ہے، اور میری آخرت کو درست کر جس کی طرف میرا لوٹنا ہے۔'},
+      ref:'Muslim'
+    },
+  ],
+  daily:[
+    {
+      ar:'اللَّهُمَّ اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ',
+      tl:'Allāhummaghfir lī wa li-wālidayya wa lil-mu\'minīna yawma yaqūmul-ḥisāb',
+      t:{en:'O Allah, forgive me, my parents, and the believers on the Day of Reckoning.',fr:'Ô Allah, pardonne-moi, à mes parents et aux croyants le jour où sera établi le compte.',tr:'Allah\'ım! Hesap gününde beni, anne babamı ve müminleri bağışla.',id:'Ya Allah, ampunilah aku, kedua orang tuaku, dan orang-orang beriman pada hari tegaknya perhitungan.',ur:'اے اللہ! مجھے، میرے والدین کو اور تمام مومنین کو حساب کے دن معاف فرما۔'},
+      ref:'Quran 14:41',quran:true
+    },
+    {
+      ar:'رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنتَ التَّوَّابُ الرَّحِيمُ',
+      tl:'Rabbighfir lī wa tub \'alayya innaka antat-tawwābur-raḥīm',
+      t:{en:'My Lord, forgive me and accept my repentance. Indeed You are the Accepting of Repentance, the Most Merciful.',fr:'Seigneur, pardonne-moi et reviens vers moi. Tu es certes l\'Accueillant au repentir, le Miséricordieux.',tr:'Rabbim, beni bağışla ve tövbemi kabul et. Şüphesiz sen tövbeleri çok kabul eden ve çok merhamet edensin.',id:'Ya Tuhanku, ampunilah aku dan terimalah taubatku. Sesungguhnya Engkau Maha Penerima taubat lagi Maha Penyayang.',ur:'اے میرے رب! مجھے بخش دے اور میری توبہ قبول فرما۔ بے شک تو توبہ قبول کرنے والا مہربان ہے۔'},
+      ref:'Tirmidhi – 100 times daily'
+    },
+    {
+      ar:'اللَّهُمَّ إِنَّكَ عَفُوٌّ كَرِيمٌ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي',
+      tl:'Allāhumma innaka \'afuwwun karīmun tuḥibbul-\'afwa fa\'fu \'annī',
+      t:{en:'O Allah, indeed You are Pardoning and Generous; You love pardon, so pardon me.',fr:'Ô Allah, Tu es certes Indulgent et Généreux. Tu aimes le pardon, alors pardonne-moi.',tr:'Allah\'ım! Sen affedicisin, cömertsin, affetmeyi seversin, beni de affet.',id:'Ya Allah, sesungguhnya Engkau Maha Pemaaf lagi Maha Mulia, Engkau menyukai pemberian maaf, maka maafkanlah aku.',ur:'اے اللہ! بے شک تو معاف کرنے والا کریم ہے، معافی کو پسند کرتا ہے، پس مجھے معاف فرما۔'},
+      ref:'Tirmidhi – especially in Laylat al-Qadr'
+    },
+  ]
+};
+
+// =============================================
+// ISLAMIC EVENTS (2025–2026 / 1446–1447 AH)
+// =============================================
+const EVENTS = [
+  {date:'2025-01-29',hijri:'1 Rajab 1446',color:'gold',
+   names:{en:'1st of Rajab',ar:'أول رجب',fr:'1er Rajab',tr:'Recep Başlangıcı',ur:'پہلی رجب',id:'1 Rajab',ms:'1 Rejab',es:'1 de Rayab',de:'1. Rajab'},
+   desc:{en:'One of the four sacred months. Increase worship.',ar:'أحد الأشهر الحرم الأربعة.',fr:'L\'un des quatre mois sacrés.',tr:'Dört haram aydan biri. İbadeti artırın.',ur:'چار حرمت والے مہینوں میں سے ایک۔',id:'Salah satu dari empat bulan haram.',ms:'Salah satu daripada empat bulan haram.',es:'Uno de los cuatro meses sagrados.',de:'Einer der vier heiligen Monate.'}
+  },
+  {date:'2025-02-27',hijri:'27 Rajab 1446',color:'teal',
+   names:{en:'Isrāʾ & Miʿrāj',ar:'الإسراء والمعراج',fr:'Isrāʾ et Miʿrāj',tr:'Miraç Kandili',ur:'شب معراج',id:'Isra\' Mi\'raj',ms:'Isra\' Mikraj',es:'Isrāʾ y Miʿrāj',de:'Isrāʾ und Miʿrāj'},
+   desc:{en:'Night Journey and Ascension of the Prophet ﷺ to the heavens.',ar:'ليلة الإسراء والمعراج بالنبي ﷺ.',fr:'Voyage nocturne et ascension du Prophète ﷺ vers les cieux.',tr:'Hz. Peygamber\'in göğe yükselişinin yıl dönümü.',ur:'نبی ﷺ کا رات کا سفر اور معراج۔',id:'Perjalanan malam dan kenaikan Nabi ﷺ ke langit.',ms:'Perjalanan malam dan Mikraj Nabi ﷺ.',es:'El viaje nocturno y la ascensión del Profeta ﷺ.',de:'Nachtreise und Himmelfahrt des Propheten ﷺ.'}
+  },
+  {date:'2025-03-14',hijri:'15 Sha\'bān 1446',color:'gold',
+   names:{en:'Laylat al-Barāʾah',ar:'ليلة البراءة',fr:'Laylat al-Barāʾah',tr:'Beraat Kandili',ur:'شب براءت',id:'Lailatul Bara\'ah',ms:'Lailatul Bara\'ah',es:'Laylat al-Barāʾah',de:'Nacht der Vergebung'},
+   desc:{en:'The 15th night of Sha\'bān. Many supplicate and seek forgiveness.',ar:'ليلة النصف من شعبان. يُستحب فيها الدعاء والاستغفار.',fr:'La 15e nuit de Sha\'bān. Nuit de supplication et de demande de pardon.',tr:'Şaban\'ın 15. gecesi. Bu gecede dua ve istiğfar yapılır.',ur:'شعبان کی پندرہویں رات۔',id:'Malam nisfu Sya\'ban. Dianjurkan berdoa dan beristighfar.',ms:'Malam nisfu Syaaban.',es:'La noche del 15 de Sha\'bān.',de:'Die 15. Nacht des Sha\'bān.'}
+  },
+  {date:'2025-03-30',hijri:'1 Ramaḍān 1446',color:'teal',
+   names:{en:'Ramaḍān Begins',ar:'أول رمضان',fr:'Début du Ramaḍān',tr:'Ramazan Başlangıcı',ur:'پہلی رمضان',id:'Awal Ramadan',ms:'Awal Ramadan',es:'Inicio del Ramaḍān',de:'Beginn des Ramaḍān'},
+   desc:{en:'The blessed month of fasting, Quran, and worship.',ar:'شهر الصيام المبارك.',fr:'Le béni mois du jeûne, de la récitation du Coran et de l\'adoration.',tr:'Mübarek oruç ayının başlangıcı.',ur:'مبارک روزوں کا مہینہ۔',id:'Bulan puasa yang penuh berkah.',ms:'Bulan puasa yang penuh berkat.',es:'El bendito mes del ayuno.',de:'Der gesegnete Fastenmonat.'}
+  },
+  {date:'2025-04-18',hijri:'20 Ramaḍān 1446',color:'gold',
+   names:{en:'Last 10 Nights Begin',ar:'العشر الأواخر',fr:'Les 10 dernières nuits',tr:'Son 10 Gece Başlıyor',ur:'آخری دس راتیں',id:'10 Malam Terakhir',ms:'10 Malam Terakhir',es:'Últimas 10 Noches',de:'Letzte 10 Nächte'},
+   desc:{en:'The most blessed nights of Ramaḍān. Seek Laylat al-Qadr.',ar:'أفضل ليالي رمضان. تحرّ ليلة القدر.',fr:'Les nuits les plus bénies de Ramaḍān. Cherchez Laylat al-Qadr.',tr:'Ramazan\'ın en faziletli geceleri. Kadir Gecesi\'ni arayın.',ur:'رمضان کی سب سے افضل راتیں۔',id:'Malam-malam paling berkah di Ramadan.',ms:'Malam-malam paling berkat Ramadan.',es:'Las noches más benditas del Ramaḍān.',de:'Die gesegnetsten Nächte des Ramaḍān.'}
+  },
+  {date:'2025-04-25',hijri:'27 Ramaḍān 1446',color:'teal',
+   names:{en:'Laylat al-Qadr (27th)',ar:'ليلة القدر',fr:'Laylat al-Qadr',tr:'Kadir Gecesi (27.)',ur:'لیلۃ القدر',id:'Lailatul Qadar',ms:'Lailatul Qadar',es:'Laylat al-Qadr',de:'Laylat al-Qadr'},
+   desc:{en:'Night of Power – better than a thousand months (Quran 97).',ar:'ليلة خير من ألف شهر.',fr:'La Nuit du Destin – meilleure que mille mois (Coran 97).',tr:'Bin aydan daha hayırlı gece (Kuran 97).',ur:'قدر کی رات۔ ہزار مہینوں سے بہتر۔',id:'Malam lebih baik dari seribu bulan (Quran 97).',ms:'Malam lebih baik dari seribu bulan (Al-Quran 97).',es:'La Noche del Poder – mejor que mil meses.',de:'Die Nacht der Macht – besser als tausend Monate.'}
+  },
+  {date:'2025-04-29',hijri:'1 Shawwāl 1446',color:'teal',
+   names:{en:'Eid al-Fiṭr',ar:'عيد الفطر',fr:'Aïd el-Fitr',tr:'Ramazan Bayramı',ur:'عید الفطر',id:'Eid Al-Fitri',ms:'Hari Raya Aidilfitri',es:'Eid al-Fiṭr',de:'Eid al-Fiṭr'},
+   desc:{en:'Festival of Breaking the Fast. Eid prayers, celebrations, and charity.',ar:'عيد الفطر المبارك. صلاة العيد والزكاة والفرح.',fr:'La fête de la rupture du jeûne. Prière de l\'Aïd et aumônes.',tr:'Ramazan Bayramı. Bayram namazı ve kutlamalar.',ur:'عید الفطر مبارک۔ نماز، خوشی اور صدقہ۔',id:'Hari Raya Idul Fitri. Shalat Ied dan perayaan.',ms:'Hari Raya Aidilfitri. Solat sunat hari raya dan zakat fitrah.',es:'La festividad del final del ayuno.',de:'Das Fest des Fastenbrechens.'}
+  },
+  {date:'2025-06-28',hijri:'1 Dhū al-Ḥijjah 1446',color:'gold',
+   names:{en:'Dhū al-Ḥijjah Begins',ar:'أول ذي الحجة',fr:'Début de Dhū al-Ḥijjah',tr:'Zilhicce Başlangıcı',ur:'پہلی ذوالحجہ',id:'Awal Dzulhijjah',ms:'Awal Zulhijjah',es:'Inicio de Dhū al-Ḥijjah',de:'Beginn des Dhū al-Ḥijjah'},
+   desc:{en:'The first 10 days are the most virtuous days of the year.',ar:'أفضل أيام الدنيا هي العشر الأولى من ذي الحجة.',fr:'Les 10 premiers jours sont les plus vertueux de l\'année.',tr:'Ayın ilk 10 günü yılın en faziletli günleridir.',ur:'ذوالحجہ کے پہلے دس دن سال کے افضل ترین دن ہیں۔',id:'Sepuluh hari pertama adalah hari-hari paling utama dalam setahun.',ms:'10 hari pertama adalah hari-hari paling mulia dalam setahun.',es:'Los primeros 10 días son los más virtuosos del año.',de:'Die ersten 10 Tage sind die tugendhaftesten des Jahres.'}
+  },
+  {date:'2025-07-05',hijri:'9 Dhū al-Ḥijjah 1446',color:'teal',
+   names:{en:'Day of \'Arafah',ar:'يوم عرفة',fr:'Jour d\'\'Arafah',tr:'Arefe Günü',ur:'یوم عرفہ',id:'Hari Arafah',ms:'Hari Arafah',es:'Día de \'Arafah',de:'Tag von \'Arafah'},
+   desc:{en:'The best day of the year. Fasting erases sins of two years.',ar:'خير يوم طلعت فيه الشمس. صيامه كفارة سنتين.',fr:'Le meilleur jour de l\'année. Son jeûne efface les péchés de deux ans.',tr:'Yılın en hayırlı günü. Orucu iki yılın günahına keffaret.',ur:'سال کا سب سے بہترین دن۔ اس کا روزہ دو سال کے گناہوں کا کفارہ ہے۔',id:'Hari terbaik dalam setahun. Puasanya menghapus dosa dua tahun.',ms:'Hari terbaik dalam setahun. Puasanya menghapuskan dosa dua tahun.',es:'El mejor día del año. El ayuno borra los pecados de dos años.',de:'Der beste Tag des Jahres. Das Fasten tilgt Sünden von zwei Jahren.'}
+  },
+  {date:'2025-07-06',hijri:'10 Dhū al-Ḥijjah 1446',color:'teal',
+   names:{en:'Eid al-Aḍḥā',ar:'عيد الأضحى',fr:'Aïd el-Adha',tr:'Kurban Bayramı',ur:'عید الاضحی',id:'Eid Al-Adha',ms:'Hari Raya Aidiladha',es:'Eid al-Aḍḥā',de:'Eid al-Aḍḥā'},
+   desc:{en:'Festival of Sacrifice. Eid prayers and Qurbani.',ar:'عيد الأضحى المبارك. صلاة العيد والأضحية.',fr:'La fête du Sacrifice. Prière de l\'Aïd et sacrifice.',tr:'Kurban Bayramı. Bayram namazı ve kurban.',ur:'عید الاضحیٰ مبارک۔ نماز اور قربانی۔',id:'Hari Raya Idul Adha. Shalat Ied dan kurban.',ms:'Hari Raya Aidiladha. Solat sunat hari raya dan korban.',es:'Festival del Sacrificio. Oración del Eid y sacrificio.',de:'Opferfest. Eid-Gebet und Qurbani.'}
+  },
+  {date:'2025-07-07',hijri:'1 Muḥarram 1447',color:'gold',
+   names:{en:'Islamic New Year 1447',ar:'رأس السنة الهجرية ١٤٤٧',fr:'Nouvel An Islamique 1447',tr:'Hicri Yılbaşı 1447',ur:'اسلامی سال نو ١٤٤٧',id:'Tahun Baru Islam 1447',ms:'Tahun Baru Islam 1447',es:'Año Nuevo Islámico 1447',de:'Islamisches Neujahr 1447'},
+   desc:{en:'The start of Muharram and the Islamic New Year 1447 AH.',ar:'مطلع المحرم وبداية العام الهجري ١٤٤٧.',fr:'Début de Mouharram et du Nouvel An islamique 1447.',tr:'Muharrem başlangıcı ve Hicri Yılbaşı 1447.',ur:'محرم کا آغاز اور ہجری سال ١٤٤٧ کا آغاز۔',id:'Awal Muharram dan Tahun Baru Islam 1447 H.',ms:'Awal Muharram dan Tahun Baru Islam 1447 H.',es:'Inicio de Muharram y el Año Nuevo Islámico 1447.',de:'Beginn des Muharram und des islamischen Neujahrs 1447.'}
+  },
+  {date:'2025-07-16',hijri:'10 Muḥarram 1447',color:'gold',
+   names:{en:'Day of \'Āshūrāʾ',ar:'يوم عاشوراء',fr:'Jour de l\'\'Āshūrāʾ',tr:'Aşure Günü',ur:'یوم عاشوراء',id:'Hari Asyura',ms:'Hari Asyura',es:'Día de \'Āshūrāʾ',de:'Tag des \'Āshūrāʾ'},
+   desc:{en:'Fasting on this day expiates sins of the previous year.',ar:'صيام عاشوراء كفارة لسنة.',fr:'Le jeûne de ce jour expie les péchés de l\'année précédente.',tr:'Bu günün orucu geçen yılın günahlarına keffarettir.',ur:'اس دن کا روزہ گزشتہ سال کے گناہوں کا کفارہ ہے۔',id:'Berpuasa pada hari ini menghapus dosa setahun yang lalu.',ms:'Berpuasa pada hari ini menghapuskan dosa setahun yang lepas.',es:'El ayuno de este día expía los pecados del año anterior.',de:'Das Fasten an diesem Tag sühnt Sünden des Vorjahres.'}
+  },
+  {date:'2025-09-05',hijri:'12 Rabīʿ al-Awwal 1447',color:'teal',
+   names:{en:'Mawlid al-Nabī ﷺ',ar:'المولد النبوي الشريف',fr:'Mawlid al-Nabī ﷺ',tr:'Mevlid Kandili',ur:'میلاد النبی ﷺ',id:'Maulid Nabi ﷺ',ms:'Maulidur Rasul ﷺ',es:'Mawlid al-Nabī ﷺ',de:'Mawlid al-Nabī ﷺ'},
+   desc:{en:'Commemoration of the birth of the Prophet Muhammad ﷺ.',ar:'ذكرى مولد النبي محمد ﷺ.',fr:'Commémoration de la naissance du Prophète Muhammad ﷺ.',tr:'Hz. Muhammed\'in doğum yıl dönümü.',ur:'نبی محمد ﷺ کی ولادت کی یاد۔',id:'Peringatan kelahiran Nabi Muhammad ﷺ.',ms:'Sambutan kelahiran Nabi Muhammad ﷺ.',es:'Conmemoración del nacimiento del Profeta Muhammad ﷺ.',de:'Gedenken an die Geburt des Propheten Muhammad ﷺ.'}
+  },
+];
+
+// =============================================
+// PRAYER ICONS
+// =============================================
+const PRAYER_ICONS = ['🌙','🌅','☀️','🌤️','🌇','🌙'];
+
+// =============================================
+// APP STATE
+// =============================================
+const S = {
+  lang: localStorage.getItem('sl') || 'en',
+  method: localStorage.getItem('sm') || '2',
+  school: localStorage.getItem('ss') || '0',
+  notif: localStorage.getItem('sn') === '1',
+  lat: null, lng: null, city: '',
+  prayers: null, qibla: null,
+  countdownInt: null,
+  azkarCat: 'morning',
+  duaaCat: 'quranic',
+  azkarCounts: JSON.parse(localStorage.getItem('ac') || '{}'),
+  page: 'home',
+};
+
+function L() { return I18N[S.lang] || I18N.en; }
+function t(key) { const l = L(); return l[key] !== undefined ? l[key] : (I18N.en[key] || key); }
+
+// =============================================
+// HIJRI DATE
+// =============================================
+function toHijri(date) {
+  const JD = Math.floor((date.getTime() / 86400000) + 2440587.5);
+  let l = JD - 1948440 + 10632;
+  const n = Math.floor((l - 1) / 10631);
+  l = l - 10631 * n + 354;
+  const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+  l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+  const month = Math.floor((24 * l) / 709);
+  const day = l - Math.floor((709 * month) / 24);
+  const year = 30 * n + j - 30;
+  return { day, month: month - 1, year };
+}
+
+function hijriStr(date) {
+  const h = toHijri(date);
+  const m = L().hijriMonths[h.month];
+  return `${h.day} ${m} ${h.year} AH`;
+}
+
+// =============================================
+// NAVIGATION
+// =============================================
+function go(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  S.page = page;
+  if (page === 'azkar') renderAzkar();
+  if (page === 'duaa') renderDuaa();
+  if (page === 'events') renderEvents();
+  if (page === 'settings') renderSettings();
+  if (page === 'qibla') renderQibla();
+  if (page === 'tasbih') renderTasbih();
+}
+
+// =============================================
+// DATE HEADER
+// =============================================
+function updateDateHeader() {
+  const now = new Date();
+  document.getElementById('hdrHijri').textContent = hijriStr(now);
+  const opts = { weekday:'short', year:'numeric', month:'short', day:'numeric' };
+  document.getElementById('hdrGreg').textContent = now.toLocaleDateString(undefined, opts);
+}
+
+// =============================================
+// LOCATION & PRAYER TIMES
+// =============================================
+function getLocation() {
+  setHome(`<div class="loader"><div class="spinner"></div><div class="loader-text">${t('locating')}</div></div>`);
+  if (!navigator.geolocation) {
+    showLocErr(); return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos => { S.lat = pos.coords.latitude; S.lng = pos.coords.longitude; fetchPrayers(); },
+    () => showLocErr(),
+    { timeout: 10000 }
+  );
+}
+
+function showLocErr() {
+  setHome(`<div class="loader"><div class="err-box">${t('locErr')}<br><button class="loc-btn" onclick="getLocation()">${t('allowLoc')}</button></div></div>`);
+}
+
+async function fetchPrayers() {
+  setHome(`<div class="loader"><div class="spinner"></div><div class="loader-text">${t('loading')}</div></div>`);
+  try {
+    const url = `https://api.aladhan.com/v1/timings?latitude=${S.lat}&longitude=${S.lng}&method=${S.method}&school=${S.school}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.code !== 200) throw new Error();
+    S.prayers = data.data.timings;
+    S.qibla = data.data.meta ? null : null;
+
+    // Reverse geocode city
+    try {
+      const geo = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${S.lat}&lon=${S.lng}&format=json&zoom=10`, {headers:{'Accept-Language': S.lang}});
+      const gd = await geo.json();
+      S.city = gd.address?.city || gd.address?.town || gd.address?.village || gd.address?.county || '';
+      document.getElementById('hdrLoc').textContent = '📍 ' + (S.city || '—');
+    } catch(e) {}
+
+    renderHome();
+    scheduleNotifications();
+  } catch(e) {
+    setHome(`<div class="loader"><div class="err-box">${t('apiErr')}<br><button class="loc-btn" onclick="fetchPrayers()">${t('retry')}</button></div></div>`);
+  }
+}
+
+// =============================================
+// PRAYER TIME HELPERS
+// =============================================
+const PRAYER_KEYS = ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
+
+function timeToMins(t) {
+  const [h,m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function fmt12(t) {
+  const [h, m] = t.split(':').map(Number);
+  const ampm = h < 12 ? 'AM' : 'PM';
+  const h12 = h % 12 || 12;
+  return `${h12}:${String(m).padStart(2,'0')} ${ampm}`;
+}
+
+function getNextPrayer() {
+  if (!S.prayers) return null;
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  for (let i = 0; i < PRAYER_KEYS.length; i++) {
+    if (PRAYER_KEYS[i] === 'Sunrise') continue;
+    const pm = timeToMins(S.prayers[PRAYER_KEYS[i]]);
+    if (pm > nowMins) return { index: i, key: PRAYER_KEYS[i], mins: pm };
+  }
+  // Wrap to Fajr next day
+  return { index: 0, key: 'Fajr', mins: timeToMins(S.prayers['Fajr']) + 1440 };
+}
+
+function minsToCountdown(minsLeft) {
+  if (minsLeft < 0) minsLeft = 0;
+  const h = Math.floor(minsLeft / 60);
+  const m = Math.floor(minsLeft % 60);
+  const s = Math.floor((minsLeft * 60) % 60);
+  return h > 0 ? `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${m}:${String(s).padStart(2,'0')}`;
+}
+
+// =============================================
+// RENDER HOME
+// =============================================
+function setHome(html) { document.getElementById('homeContent').innerHTML = html; }
+
+function renderHome() {
+  if (!S.prayers) return;
+  const l = L();
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const next = getNextPrayer();
+  const pIdx = next ? next.index : 0;
+  const pName = l.prayers[pIdx];
+  const pNameAr = l.prayersAr[pIdx];
+  const nextMins = next ? next.mins - nowMins : 0;
+  const qDeg = S.lat ? Math.round(calcQibla(S.lat, S.lng)) : '—';
+
+  let html = `
+    <div class="next-banner">
+      <div class="next-label">${l.next}</div>
+      <div class="next-name">${pNameAr}</div>
+      <div class="next-name-tr">${pName}</div>
+      <div class="countdown" id="cdTimer">${minsToCountdown(nextMins)}</div>
+      <div class="next-time">${l.at} ${fmt12(S.prayers[PRAYER_KEYS[pIdx]])}</div>
+    </div>
+    <div class="home-widgets">
+      <div class="widget-card" onclick="go('qibla')">
+        <div class="widget-icon">🕋</div>
+        <div class="widget-label">${l.qibla || 'Qibla'}</div>
+        <div class="widget-val">${qDeg}°</div>
+      </div>
+      <div class="widget-card" onclick="go('tasbih')">
+        <div class="widget-icon">📿</div>
+        <div class="widget-label">${l.nav[2] || 'Tasbih'}</div>
+        <div class="widget-val">سُبْحَانَ اللَّهِ</div>
+      </div>
+      <div class="widget-card" onclick="go('events')">
+        <div class="widget-icon">📅</div>
+        <div class="widget-label">${l.nav[5] || 'Events'}</div>
+        <div class="widget-val" id="nextEvtLabel">—</div>
+      </div>
+    </div>
+    <button class="adhan-btn" id="adhanBtn" onclick="playAdhan()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="11,5 6,9 2,9 2,15 6,15 11,19 11,5"/><path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+      </svg>
+      Play Adhan
+    </button>
+    <div class="prayer-grid">`;
+
+  PRAYER_KEYS.forEach((key, i) => {
+    const pm = timeToMins(S.prayers[key]);
+    const isPast = pm < nowMins;
+    const isNext = i === pIdx && !isPast;
+    const cls = isNext ? 'next' : isPast ? 'passed' : '';
+    html += `
+      <div class="prayer-card ${cls}">
+        <div class="prayer-icon">${PRAYER_ICONS[i]}</div>
+        <div class="prayer-info">
+          <div class="prayer-name-ar">${l.prayersAr[i]}</div>
+          <div class="prayer-name-tr">${l.prayers[i]}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="prayer-time ${isNext?'next-time-val':''}">${fmt12(S.prayers[key])}</div>
+          ${isNext ? `<span class="prayer-badge">${l.nextLabel}</span>` : ''}
+          ${isPast && key!=='Sunrise' ? `<span style="font-size:10px;color:var(--text2)">${l.passed}</span>` : ''}
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+
+  setHome(html);
+  setNextEventWidget();
+
+  // Countdown timer
+  if (S.countdownInt) clearInterval(S.countdownInt);
+  S.countdownInt = setInterval(() => {
+    const el = document.getElementById('cdTimer');
+    if (!el) { clearInterval(S.countdownInt); return; }
+    const n = new Date();
+    const nm = n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60;
+    const nx = getNextPrayer();
+    if (!nx) return;
+    const diff = nx.mins - nm;
+    el.textContent = minsToCountdown(diff);
+    if (diff <= 0) { fetchPrayers(); }
+  }, 1000);
+}
+
+function setNextEventWidget() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const next = EVENTS.filter(e => new Date(e.date) >= today).sort((a,b) => new Date(a.date)-new Date(b.date))[0];
+  const el = document.getElementById('nextEvtLabel');
+  if (!el || !next) return;
+  const diff = Math.round((new Date(next.date) - today) / 86400000);
+  el.textContent = diff === 0 ? (L().today2 || 'Today!') : `${diff}d`;
+  el.title = next.names[S.lang] || next.names.en;
+}
+
+// =============================================
+// ADHAN (Web Audio API beep sequence)
+// =============================================
+let adhanCtx = null;
+function playAdhan() {
+  const btn = document.getElementById('adhanBtn');
+  if (btn && btn.classList.contains('playing')) { stopAdhan(); return; }
+  try {
+    adhanCtx = new (window.AudioContext || window.webkitAudioContext)();
+  } catch(e) { return; }
+
+  if (btn) { btn.classList.add('playing'); btn.innerHTML = '<div class="adhan-pulse"></div> Playing…'; }
+
+  // Simple Adhan-like rising tone melody (allahu akbar phrase rhythm approximation)
+  const notes = [
+    [392,0.0,0.5],[440,0.6,0.5],[494,1.2,0.4],[523,1.7,0.7],
+    [494,2.5,0.4],[440,3.0,0.5],[392,3.6,0.8],
+    [392,4.6,0.5],[440,5.2,0.5],[494,5.8,0.4],[523,6.3,0.7],
+    [494,7.1,0.4],[440,7.6,0.5],[392,8.2,0.8],
+    [349,9.2,0.5],[392,9.8,0.6],[440,10.4,1.0],
+    [392,11.6,0.5],[349,12.2,0.5],[330,12.8,1.2],
+  ];
+
+  notes.forEach(([freq, start, dur]) => {
+    const osc = adhanCtx.createOscillator();
+    const gain = adhanCtx.createGain();
+    osc.connect(gain); gain.connect(adhanCtx.destination);
+    osc.type = 'sine'; osc.frequency.value = freq;
+    const t = adhanCtx.currentTime + start;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.18, t + 0.08);
+    gain.gain.linearRampToValueAtTime(0.12, t + dur * 0.7);
+    gain.gain.linearRampToValueAtTime(0, t + dur);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  });
+
+  const totalDur = 14500;
+  setTimeout(() => stopAdhan(), totalDur);
+}
+
+function stopAdhan() {
+  if (adhanCtx) { adhanCtx.close().catch(()=>{}); adhanCtx = null; }
+  const btn = document.getElementById('adhanBtn');
+  if (btn) {
+    btn.classList.remove('playing');
+    btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19 11,5"/><path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg> Play Adhan`;
+  }
+}
+
+// =============================================
+// RENDER AZKAR
+// =============================================
+function renderAzkar() {
+  const l = L();
+  const cats = l.azkarCats;
+  const catsId = l.azkarCatsId;
+  let html = '<div class="pills">';
+  cats.forEach((c,i) => {
+    html += `<button class="pill ${catsId[i]===S.azkarCat?'active':''}" onclick="setAzkarCat('${catsId[i]}')">${c}</button>`;
+  });
+  html += '</div>';
+
+  const items = AZKAR_DATA[S.azkarCat] || [];
+  items.forEach((item, idx) => {
+    const cnt = S.azkarCounts[`${S.azkarCat}_${idx}`] || 0;
+    const tr = item.t[S.lang] || item.t.en;
+    html += `
+      <div class="azkar-card">
+        ${item.quran ? '<span class="quran-ref">Quran</span>' : ''}
+        <div class="azkar-ar">${item.ar}</div>
+        <div class="azkar-tl">${item.tl}</div>
+        <div class="azkar-tr">${tr}</div>
+        <div class="azkar-foot">
+          <div class="azkar-ref">${item.ref}</div>
+          <div class="count-wrap">
+            <div class="count-n">${l.count}: <span>${cnt}</span>/${item.count}</div>
+            <button class="count-btn" onclick="countAzkar('${S.azkarCat}',${idx},${item.count})">+</button>
+            <button class="count-reset" onclick="resetAzkar('${S.azkarCat}',${idx})">${l.reset}</button>
+          </div>
+        </div>
+      </div>`;
+  });
+  document.getElementById('azkarContent').innerHTML = html;
+}
+
+function setAzkarCat(cat) { S.azkarCat = cat; renderAzkar(); }
+
+function countAzkar(cat, idx, max) {
+  const k = `${cat}_${idx}`;
+  S.azkarCounts[k] = Math.min((S.azkarCounts[k] || 0) + 1, max);
+  localStorage.setItem('ac', JSON.stringify(S.azkarCounts));
+  renderAzkar();
+}
+
+function resetAzkar(cat, idx) {
+  delete S.azkarCounts[`${cat}_${idx}`];
+  localStorage.setItem('ac', JSON.stringify(S.azkarCounts));
+  renderAzkar();
+}
+
+// =============================================
+// RENDER DUAA
+// =============================================
+function renderDuaa() {
+  const l = L();
+  let html = '<div class="pills">';
+  l.duaaCats.forEach((c,i) => {
+    html += `<button class="pill ${l.duaaCatsId[i]===S.duaaCat?'active':''}" onclick="setDuaaCat('${l.duaaCatsId[i]}')">${c}</button>`;
+  });
+  html += '</div>';
+
+  const items = DUAA_DATA[S.duaaCat] || [];
+  items.forEach(item => {
+    const tr = item.t[S.lang] || item.t.en;
+    html += `
+      <div class="duaa-card">
+        ${item.quran ? '<span class="quran-ref">Quran</span>' : ''}
+        <div class="duaa-ar">${item.ar}</div>
+        <div class="duaa-tr">${tr}</div>
+        <div class="duaa-ref">📖 ${item.ref}</div>
+      </div>`;
+  });
+  document.getElementById('duaaContent').innerHTML = html;
+}
+
+function setDuaaCat(cat) { S.duaaCat = cat; renderDuaa(); }
+
+// =============================================
+// RENDER EVENTS
+// =============================================
+function renderEvents() {
+  const l = L();
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  let html = `<div class="sec-hdr">${l.eventsTitle}</div>`;
+
+  // Sort events by date
+  const sorted = [...EVENTS].sort((a,b) => new Date(a.date) - new Date(b.date));
+
+  sorted.forEach(ev => {
+    const evDate = new Date(ev.date);
+    evDate.setHours(0,0,0,0);
+    const diff = Math.round((evDate - today) / 86400000);
+    const name = ev.names[S.lang] || ev.names.en;
+    const desc = ev.desc[S.lang] || ev.desc.en;
+    const isUpcoming = diff >= 0;
+    const isToday = diff === 0;
+
+    let badge = '';
+    if (isToday) badge = `<span style="font-size:11px;font-weight:700;color:var(--teal)">${l.today2}</span>`;
+    else if (isUpcoming) badge = `<span style="font-size:11px;color:var(--gold2)">${diff} ${l.daysLeft}</span>`;
+    else badge = `<span style="font-size:11px;color:var(--text2)">${Math.abs(diff)} ${l.daysAgo}</span>`;
+
+    const dateStr = evDate.toLocaleDateString(undefined, {month:'short',day:'numeric',year:'numeric'});
+
+    html += `
+      <div class="event-card ${isUpcoming?'upcoming':''}">
+        <div class="event-dot ${ev.color}"></div>
+        <div class="event-info">
+          <div class="event-name-ar">${ev.names.ar}</div>
+          <div class="event-name">${name}</div>
+          <div class="event-meta">${ev.hijri}</div>
+          <div class="event-meta" style="margin-top:4px;color:var(--text3);font-size:12px">${desc}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="event-date">${dateStr}</div>
+          <div style="margin-top:4px">${badge}</div>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('eventsContent').innerHTML = html;
+}
+
+// =============================================
+// RENDER SETTINGS
+// =============================================
+function renderSettings() {
+  const l = L();
+  let html = `
+    <div class="sec-hdr">${l.language}</div>
+    <div class="lang-grid">`;
+  Object.entries(I18N).forEach(([k,v]) => {
+    html += `<button class="lang-btn ${S.lang===k?'active':''}" onclick="setLang('${k}')">${v.lang}</button>`;
+  });
+  html += `</div>
+
+    <div class="sec-hdr" style="margin-top:20px">${l.method}</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <span class="settings-label">${l.method}</span>
+        <select class="sel" onchange="setSetting('sm',this.value)">`;
+  l.methodsList.forEach(m => {
+    html += `<option value="${m.v}" ${S.method===m.v?'selected':''}>${m.l}</option>`;
+  });
+  html += `
+        </select>
+      </div>
+      <div class="settings-row">
+        <span class="settings-label">${l.school}</span>
+        <select class="sel" onchange="setSetting('ss',this.value)">
+          <option value="0" ${S.school==='0'?'selected':''}>${l.schools[0]}</option>
+          <option value="1" ${S.school==='1'?'selected':''}>${l.schools[1]}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sec-hdr">${l.notifications}</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <span class="settings-label">${l.notifications}</span>
+        <button class="pill ${S.notif?'active':''}" onclick="toggleNotif()">
+          ${S.notif ? l.notifOn : l.notifOff}
+        </button>
+      </div>
+    </div>
+
+    <div class="sec-hdr">${l.about}</div>
+    <div class="about-box">
+      <div class="about-title">صلاة · Salah</div>
+      <p>${l.aboutText}</p>
+      <p style="color:var(--gold2);margin-top:8px">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+    </div>`;
+
+  document.getElementById('settingsContent').innerHTML = html;
+}
+
+function setLang(lang) {
+  S.lang = lang;
+  localStorage.setItem('sl', lang);
+  const dir = I18N[lang].dir;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = dir;
+  updateDateHeader();
+  updateNavLabels();
+  if (S.prayers) renderHome();
+  renderSettings();
+}
+
+function setSetting(key, val) {
+  if (key === 'sm') S.method = val;
+  if (key === 'ss') S.school = val;
+  localStorage.setItem(key, val);
+  if (S.lat) fetchPrayers();
+}
+
+function toggleNotif() {
+  S.notif = !S.notif;
+  localStorage.setItem('sn', S.notif ? '1' : '0');
+  if (S.notif) {
+    Notification.requestPermission().then(p => {
+      if (p !== 'granted') S.notif = false;
+      renderSettings();
+    });
+  } else renderSettings();
+}
+
+function updateNavLabels() {
+  const l = L();
+  const ids = ['home','azkar','tasbih','duaa','qibla','events','settings'];
+  ids.forEach((id, i) => {
+    const el = document.getElementById(`nav-${id}-lbl`);
+    if (el) el.textContent = l.nav[i] || id;
+  });
+}
+
+// =============================================
+// QIBLA CALCULATION
+// =============================================
+function calcQibla(lat, lng) {
+  const kLat = 21.3891; const kLng = 39.8579; // Mecca
+  const latR = lat * Math.PI / 180;
+  const kLatR = kLat * Math.PI / 180;
+  const dLng = (kLng - lng) * Math.PI / 180;
+  const y = Math.sin(dLng) * Math.cos(kLatR);
+  const x = Math.cos(latR) * Math.sin(kLatR) - Math.sin(latR) * Math.cos(kLatR) * Math.cos(dLng);
+  let brng = Math.atan2(y, x) * 180 / Math.PI;
+  return (brng + 360) % 360;
+}
+
+// =============================================
+// RENDER QIBLA PAGE
+// =============================================
+const QB = { deviceHeading: 0, qiblaAngle: 0, orientActive: false, permGranted: false };
+
+function renderQibla() {
+  const l = L();
+  const el = document.getElementById('qiblaContent');
+  if (!S.lat) {
+    el.innerHTML = `<div class="loader"><div class="err-box">${l.locErr}</div></div>`; return;
+  }
+  QB.qiblaAngle = calcQibla(S.lat, S.lng);
+  const deg = Math.round(QB.qiblaAngle);
+
+  el.innerHTML = `
+    <div class="sec-hdr" style="width:100%">${l.qibla}</div>
+    <div class="hint-box">📱 ${l.qiblaHint || 'Point the top of your phone North, then rotate toward the arrow.'}</div>
+    <div class="compass-ring" id="compassWrap">
+      <div class="compass-outer" id="compassOuter">
+        <div class="compass-marks">
+          <div class="compass-dir N">N</div>
+          <div class="compass-dir S">S</div>
+          <div class="compass-dir E">E</div>
+          <div class="compass-dir W">W</div>
+        </div>
+        <div class="compass-inner-ring"></div>
+        <div class="compass-inner-ring2"></div>
+        <!-- Device north needle -->
+        <div class="compass-needle-device" id="deviceNeedle">
+          <svg width="16" height="80" viewBox="0 0 16 80">
+            <polygon points="8,2 13,40 8,38 3,40" fill="rgba(44,212,191,0.5)" stroke="rgba(44,212,191,0.8)" stroke-width="1"/>
+            <polygon points="8,78 13,40 8,42 3,40" fill="rgba(140,130,110,0.3)" stroke="rgba(140,130,110,0.4)" stroke-width="1"/>
+          </svg>
+        </div>
+        <!-- Qibla arrow -->
+        <div class="qibla-arrow-wrap" id="qiblaArrow" style="transform:rotate(${deg}deg)">
+          <svg class="qibla-arrow-svg" viewBox="0 0 80 80">
+            <defs>
+              <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e2c87a"/>
+                <stop offset="100%" stop-color="#c9a84c"/>
+              </linearGradient>
+            </defs>
+            <polygon points="40,8 50,42 40,36 30,42" fill="url(#ag)" filter="drop-shadow(0 2px 8px rgba(201,168,76,.6))"/>
+            <polygon points="40,72 50,38 40,44 30,38" fill="rgba(201,168,76,0.25)"/>
+          </svg>
+        </div>
+        <div class="qibla-kaaba-icon"><span>🕋</span></div>
+      </div>
+    </div>
+    <div class="qibla-deg-badge">${deg}°</div>
+    <div class="qibla-deg-label">${l.from}</div>
+    <div class="qibla-status" id="qiblaStatus">${l.qiblaStartMsg || 'Tap below to enable live compass'}</div>
+    <button class="qibla-calibrate" id="qiblaStartBtn" onclick="startQiblaCompass()">🧭 ${l.qiblaEnable || 'Enable Live Compass'}</button>
+    <div style="margin-top:16px;font-family:var(--f-ar);font-size:20px;color:var(--gold2);text-align:center">وَمِنْ حَيْثُ خَرَجْتَ فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ</div>
+    <div style="font-family:var(--f-ui);font-size:11px;color:var(--text2);text-align:center;margin-top:4px">Quran 2:150</div>
+  `;
+}
+
+function startQiblaCompass() {
+  const l = L();
+  // iOS 13+ requires permission
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+    DeviceOrientationEvent.requestPermission().then(state => {
+      if (state === 'granted') { bindOrientation(); }
+      else { document.getElementById('qiblaStatus').textContent = l.qiblaPermDenied || 'Permission denied. Enable in Settings.'; }
+    }).catch(() => { bindOrientation(); });
+  } else {
+    bindOrientation();
+  }
+}
+
+function bindOrientation() {
+  const l = L();
+  if (QB.orientActive) return;
+  QB.orientActive = true;
+  const btn = document.getElementById('qiblaStartBtn');
+  if (btn) { btn.textContent = '✓ ' + (l.qiblaLive || 'Live — rotate your phone'); btn.style.background = 'rgba(44,212,191,.1)'; btn.style.borderColor = 'var(--teal)'; btn.style.color = 'var(--teal)'; }
+  window.addEventListener('deviceorientationabsolute', onOrientation, true);
+  window.addEventListener('deviceorientation', onOrientation, true);
+}
+
+function onOrientation(e) {
+  if (S.page !== 'qibla') return;
+  let heading = 0;
+  if (e.webkitCompassHeading !== undefined) {
+    heading = e.webkitCompassHeading; // iOS
+  } else if (e.absolute && e.alpha !== null) {
+    heading = 360 - e.alpha;
+  } else if (e.alpha !== null) {
+    heading = 360 - e.alpha;
+  }
+  QB.deviceHeading = heading;
+  const needle = document.getElementById('deviceNeedle');
+  const arrow = document.getElementById('qiblaArrow');
+  if (needle) needle.style.transform = `rotate(${-heading}deg)`;
+  // The qibla arrow should point toward qibla relative to current heading
+  if (arrow) arrow.style.transform = `rotate(${QB.qiblaAngle - heading}deg)`;
+  const diff = ((QB.qiblaAngle - heading + 360) % 360);
+  const statusEl = document.getElementById('qiblaStatus');
+  if (statusEl) {
+    if (diff < 5 || diff > 355) statusEl.textContent = '✅ ' + (L().qiblaAligned || 'Facing Qibla!');
+    else if (diff < 180) statusEl.textContent = `↻ ${Math.round(diff)}° ${L().qiblaRight || 'to the right'}`;
+    else statusEl.textContent = `↺ ${Math.round(360 - diff)}° ${L().qiblaLeft || 'to the left'}`;
+  }
+}
+
+// =============================================
+// TASBIH
+// =============================================
+const TASBIH_DHIKR = [
+  { ar:'سُبْحَانَ اللَّهِ', tl:'Subḥānallāh', t:{en:'Glory be to Allah',ar:'سبحان الله',fr:'Gloire à Allah',tr:'Allah\'ı tesbih ederim',ur:'اللہ پاک ہے',id:'Mahasuci Allah',ms:'Maha Suci Allah',es:'Gloria a Allah',de:'Gepriesen sei Allah'}, target:33 },
+  { ar:'الْحَمْدُ لِلَّهِ', tl:'Al-ḥamdu lillāh', t:{en:'Praise be to Allah',ar:'الحمد لله',fr:'Louange à Allah',tr:'Allah\'a hamdolsun',ur:'اللہ کی حمد',id:'Segala puji bagi Allah',ms:'Segala puji bagi Allah',es:'Alabanza a Allah',de:'Lob sei Allah'}, target:33 },
+  { ar:'اللَّهُ أَكْبَرُ', tl:'Allāhu Akbar', t:{en:'Allah is Greatest',ar:'الله أكبر',fr:'Allah est le plus Grand',tr:'Allah en büyüktür',ur:'اللہ سب سے بڑا ہے',id:'Allah Mahabesar',ms:'Allah Maha Besar',es:'Allah es el más Grande',de:'Allah ist am größten'}, target:33 },
+  { ar:'لَا إِلَهَ إِلَّا اللَّهُ', tl:'Lā ilāha illallāh', t:{en:'There is no god but Allah',ar:'لا إله إلا الله',fr:'Il n\'y a de dieu qu\'Allah',tr:'Allah\'tan başka ilah yoktur',ur:'اللہ کے سوا کوئی معبود نہیں',id:'Tidak ada tuhan selain Allah',ms:'Tiada tuhan melainkan Allah',es:'No hay dios sino Allah',de:'Es gibt keinen Gott außer Allah'}, target:100 },
+  { ar:'أَسْتَغْفِرُ اللَّهَ', tl:'Astaghfirullāh', t:{en:'I seek forgiveness from Allah',ar:'أستغفر الله',fr:'Je demande pardon à Allah',tr:'Allah\'tan mağfiret dilerim',ur:'میں اللہ سے بخشش مانگتا ہوں',id:'Aku mohon ampun kepada Allah',ms:'Aku memohon keampunan Allah',es:'Pido perdón a Allah',de:'Ich bitte Allah um Vergebung'}, target:100 },
+  { ar:'صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ', tl:'Ṣallallāhu \'alayhi wa sallam', t:{en:'May Allah\'s peace and blessings be upon him ﷺ',ar:'صلى الله عليه وسلم',fr:'Qu\'Allah le bénisse et lui accorde la paix ﷺ',tr:'Allah\'ın salat ve selamı onun üzerine olsun ﷺ',ur:'اللہ ان پر درود و سلام بھیجے ﷺ',id:'Semoga Allah melimpahkan shalawat dan salam atasnya ﷺ',ms:'Semoga Allah merahmati dan memberi salam kepadanya ﷺ',es:'Que la paz y las bendiciones de Allah sean con él ﷺ',de:'Allahs Friede und Segen seien auf ihm ﷺ'}, target:100 },
+  { ar:'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', tl:'Lā ḥawla wa lā quwwata illā billāh', t:{en:'No power nor strength except through Allah',ar:'لا حول ولا قوة إلا بالله',fr:'Pas de force ni de puissance qu\'en Allah',tr:'Güç ve kuvvet yalnız Allah\'a aittir',ur:'کوئی طاقت اور قوت نہیں مگر اللہ کی',id:'Tiada daya dan kekuatan kecuali dengan izin Allah',ms:'Tiada daya dan kekuatan melainkan dengan Allah',es:'No hay fuerza ni poder sino en Allah',de:'Keine Macht außer durch Allah'}, target:33 },
+];
+
+const TS = {
+  dhikrIdx: 0,
+  count: 0,
+  rounds: 0,
+};
+
+function renderTasbih() {
+  const l = L();
+  const d = TASBIH_DHIKR[TS.dhikrIdx];
+  const tr = d.t[S.lang] || d.t.en;
+  const pct = (TS.count / d.target) * 100;
+  const svgCircle = buildCircleSVG(pct);
+
+  let optHtml = TASBIH_DHIKR.map((dd, i) =>
+    `<option value="${i}" ${i===TS.dhikrIdx?'selected':''}>${dd.tl}</option>`
+  ).join('');
+
+  let html = `
+    <div class="sec-hdr" style="width:100%">${l.nav[2] || 'Tasbih'}</div>
+    <select class="tasbih-select" onchange="setTasbihDhikr(parseInt(this.value))">${optHtml}</select>
+    <div class="tasbih-target-row">
+      ${[33, 99, 100].map(n =>
+        `<button class="tasbih-target-btn ${d.target===n?'active':''}" onclick="setTasbihTarget(${n})">${n}</button>`
+      ).join('')}
+    </div>
+    <div class="tasbih-display" id="tasbihDisp" onclick="tapTasbih()">
+      ${svgCircle}
+      <div class="tasbih-num" id="tCount">${TS.count}</div>
+      <div class="tasbih-total">/ ${d.target}</div>
+      <div class="tasbih-ar">${d.ar}</div>
+      ${TS.rounds > 0 ? `<div style="position:absolute;top:12px;right:12px;font-family:var(--f-ui);font-size:11px;color:var(--teal)">×${TS.rounds}</div>` : ''}
+    </div>
+    <div style="font-family:var(--f-body);font-style:italic;font-size:15px;color:var(--text3);text-align:center;margin-bottom:12px">${tr}</div>
+    <div style="font-family:var(--f-ui);font-size:11px;color:var(--text2);text-align:center;margin-bottom:16px">${d.tl}</div>
+    <div class="tasbih-actions">
+      <button class="tasbih-btn secondary" onclick="resetTasbih()">↺ Reset</button>
+    </div>
+  `;
+  document.getElementById('tasbihContent').innerHTML = html;
+}
+
+function buildCircleSVG(pct) {
+  const r = 118; const cx = 130; const cy = 130;
+  const circ = 2 * Math.PI * r;
+  const dash = (pct / 100) * circ;
+  return `<svg class="tasbih-progress" viewBox="0 0 260 260" style="position:absolute;inset:0">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(201,168,76,0.08)" stroke-width="5"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--gold)" stroke-width="5"
+      stroke-dasharray="${dash} ${circ}" stroke-dashoffset="0"
+      transform="rotate(-90 ${cx} ${cy})"
+      style="transition:stroke-dasharray .2s ease"/>
+  </svg>`;
+}
+
+function tapTasbih() {
+  const d = TASBIH_DHIKR[TS.dhikrIdx];
+  TS.count++;
+  if (TS.count > d.target) { TS.count = 1; TS.rounds++; }
+  // Haptic if available
+  if (navigator.vibrate) navigator.vibrate(18);
+  // Ripple effect
+  const disp = document.getElementById('tasbihDisp');
+  if (disp) {
+    const rip = document.createElement('div');
+    rip.className = 'tasbih-ripple';
+    disp.appendChild(rip);
+    setTimeout(() => rip.remove(), 500);
+  }
+  // Update count display without full re-render
+  const el = document.getElementById('tCount');
+  if (el) el.textContent = TS.count;
+  // Update SVG progress
+  const pct = (TS.count / d.target) * 100;
+  const svgEl = disp ? disp.querySelector('svg') : null;
+  if (svgEl) {
+    const circles = svgEl.querySelectorAll('circle');
+    if (circles[1]) {
+      const r = 118; const circ = 2 * Math.PI * r;
+      circles[1].setAttribute('stroke-dasharray', `${(pct/100)*circ} ${circ}`);
+    }
+  }
+  // Complete animation
+  if (TS.count === d.target) {
+    if (navigator.vibrate) navigator.vibrate([50, 30, 50]);
+    setTimeout(() => renderTasbih(), 600);
+  }
+}
+
+function setTasbihDhikr(idx) {
+  TS.dhikrIdx = idx; TS.count = 0; TS.rounds = 0; renderTasbih();
+}
+
+function setTasbihTarget(n) {
+  TASBIH_DHIKR[TS.dhikrIdx].target = n; TS.count = 0; renderTasbih();
+}
+
+function resetTasbih() { TS.count = 0; TS.rounds = 0; renderTasbih(); }
+
+// =============================================
+// ADD QIBLA & TASBIH TO i18n go()
+// =============================================
+
+// =============================================
+// NOTIFICATIONS
+// =============================================
+function scheduleNotifications() {
+  if (!S.notif || !S.prayers || Notification.permission !== 'granted') return;
+  const now = new Date();
+  PRAYER_KEYS.forEach((key, i) => {
+    if (key === 'Sunrise') return;
+    const [h, m] = S.prayers[key].split(':').map(Number);
+    const pTime = new Date();
+    pTime.setHours(h, m, 0, 0);
+    const diff = pTime - now;
+    if (diff > 0 && diff < 86400000) {
+      setTimeout(() => {
+        new Notification(`🕌 ${L().prayers[i]}`, {
+          body: `${L().next}: ${L().prayers[i]} · ${fmt12(S.prayers[key])}`,
+          icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><text y="28" font-size="28">🕌</text></svg>'
+        });
+      }, diff);
+    }
+  });
+}
+
+// =============================================
+// PWA MANIFEST & SERVICE WORKER
+// =============================================
+function injectManifest() {
+  const manifest = {
+    name: 'Salah · Islamic Prayer Times',
+    short_name: 'Salah',
+    description: 'Prayer Times, Azkar, Du\'a & Islamic Calendar',
+    start_url: '.',
+    display: 'standalone',
+    background_color: '#0a1628',
+    theme_color: '#0a1628',
+    orientation: 'portrait',
+    icons: [
+      { src: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="%230a1628"/><text x="96" y="130" font-size="100" text-anchor="middle">🕌</text></svg>', sizes: '192x192', type: 'image/svg+xml' },
+    ]
+  };
+  const blob = new Blob([JSON.stringify(manifest)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('link');
+  link.rel = 'manifest'; link.href = url;
+  document.head.appendChild(link);
+}
+
+function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  const sw = `
+    const CACHE = 'salah-v1';
+    self.addEventListener('install', e => e.waitUntil(self.skipWaiting()));
+    self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+    self.addEventListener('fetch', e => {
+      if (e.request.url.includes('aladhan.com') || e.request.url.includes('googleapis.com') || e.request.url.includes('nominatim')) return;
+      e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+        const clone = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, clone));
+        return res;
+      })));
+    });
+  `;
+  const blob = new Blob([sw], {type:'text/javascript'});
+  const url = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(url).catch(() => {});
+}
+
+// =============================================
+// INIT
+// =============================================
+function init() {
+  injectManifest();
+  registerSW();
+  // Apply saved language
+  const lang = S.lang;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = I18N[lang]?.dir || 'ltr';
+  updateNavLabels();
+  updateDateHeader();
+  setInterval(updateDateHeader, 60000);
+  getLocation();
+}
+
+init();
+</script>
+</body>
+</html>
